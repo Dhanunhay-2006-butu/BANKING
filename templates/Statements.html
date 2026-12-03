@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Account Statement</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <style>
+        .statement-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            padding: 32px;
+            box-shadow: var(--shadow-card);
+            margin-bottom: 28px;
+        }
+        .statement-header-doc {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 20px;
+            margin-bottom: 24px;
+        }
+        .statement-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            background: var(--bg-surface);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            margin-bottom: 24px;
+        }
+        @media print {
+            .sidebar, .topbar, .filter-section, .no-print {
+                display: none !important;
+            }
+            .main-content {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+            .statement-card {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body data-theme="{{ current_theme }}">
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" aria-label="Main navigation">
+        <div class="sidebar-brand">
+            <i class="fas fa-university"></i>
+            <div>
+                <span>SecureBank</span>
+                <small>Retail Banking</small>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('account') }}"><i class="fas fa-user-circle"></i> My Account</a></li>
+                <li><a href="{{ url_for('withdraw') }}"><i class="fas fa-arrow-up"></i> Withdraw</a></li>
+                <li><a href="{{ url_for('transfer') }}"><i class="fas fa-exchange-alt"></i> Transfer Money</a></li>
+                <li><a href="{{ url_for('transactions') }}"><i class="fas fa-receipt"></i> Transactions</a></li>
+                <li><a href="{{ url_for('loans') }}"><i class="fas fa-hand-holding-usd"></i> Loans</a></li>
+                <li><a href="{{ url_for('cards') }}"><i class="fas fa-credit-card"></i> Cards</a></li>
+                <li class="active"><a href="{{ url_for('statements') }}"><i class="fas fa-file-invoice"></i> Statements</a></li>
+                <li><a href="{{ url_for('profile') }}"><i class="fas fa-id-badge"></i> Profile</a></li>
+                <li><a href="{{ url_for('settings') }}"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="{{ url_for('support') }}"><i class="fas fa-life-ring"></i> Support</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <ul>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1>Official Account Statement</h1>
+            </div>
+            <div class="topbar-right">
+                <button class="btn btn-outline btn-sm no-print" onclick="window.print()">
+                    <i class="fas fa-print"></i> Print Statement
+                </button>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name={{ user.full_name|urlencode }}&background=D41514&color=fff&size=40" alt="{{ user.full_name }}">
+                    <span class="user-name">{{ user.full_name }}</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- FILTER SECTION -->
+        <section class="card filter-section" style="margin-bottom: 24px;">
+            <h4 style="margin-bottom: 14px;"><i class="fas fa-filter"></i> Filter Statement Period</h4>
+            <form method="GET" action="{{ url_for('statements') }}" style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end;">
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="font-size: 0.82rem;">From Date</label>
+                    <input type="date" name="from_date" value="{{ from_date }}">
+                </div>
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="font-size: 0.82rem;">To Date</label>
+                    <input type="date" name="to_date" value="{{ to_date }}">
+                </div>
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="font-size: 0.82rem;">Transaction Type</label>
+                    <select name="type">
+                        <option value="all" {% if selected_type == 'all' %}selected{% endif %}>All Transactions</option>
+                        <option value="deposit" {% if selected_type == 'deposit' %}selected{% endif %}>Deposits (Credits)</option>
+                        <option value="withdraw" {% if selected_type == 'withdraw' %}selected{% endif %}>Withdrawals (Debits)</option>
+                        <option value="transfer" {% if selected_type == 'transfer' %}selected{% endif %}>Transfers</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Filter</button>
+                    <a href="{{ url_for('statements') }}" class="btn btn-outline"><i class="fas fa-undo"></i> Reset</a>
+                </div>
+            </form>
+        </section>
+
+        <!-- PRINTABLE STATEMENT CARD -->
+        <section class="statement-card">
+            <!-- Bank Letterhead -->
+            <div class="statement-header-doc">
+                <div>
+                    <div style="font-size: 1.6rem; font-weight: 800; color: var(--primary-green); display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-university"></i> SecureBank
+                    </div>
+                    <p style="font-size: 0.82rem; margin: 4px 0 0; color: var(--text-muted);">
+                        Licensed Commercial Banking Corp · IFSC: {{ account.ifsc_code if account else 'SBIN0001234' }}
+                    </p>
+                </div>
+                <div style="text-align: right;">
+                    <strong style="text-transform: uppercase; font-size: 0.95rem; letter-spacing: 0.05em; color: var(--text-black);">Account Statement</strong>
+                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">
+                        Generated: {{ now.strftime('%d %b %Y, %I:%M %p') }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer & Account Meta Info -->
+            <div class="statement-meta-grid">
+                <div>
+                    <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-light); font-weight: 600;">Account Holder</span>
+                    <strong style="display: block; font-size: 0.95rem;">{{ user.full_name }}</strong>
+                    <span style="font-size: 0.82rem; color: var(--text-muted);">Customer ID: {{ user.customer_id or 'N/A' }}</span>
+                </div>
+                <div>
+                    <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-light); font-weight: 600;">Account Number</span>
+                    <strong style="display: block; font-size: 0.95rem; font-family: monospace;">{{ user.account_number }}</strong>
+                    <span style="font-size: 0.82rem; color: var(--text-muted);">Type: {{ account.account_type if account else 'Savings' }}</span>
+                </div>
+                <div>
+                    <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-light); font-weight: 600;">Current Balance</span>
+                    <strong style="display: block; font-size: 1.15rem; color: var(--primary-green);">₹{{ '{:,.2f}'.format(user.balance) }}</strong>
+                </div>
+                <div>
+                    <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-light); font-weight: 600;">Period Credits / Debits</span>
+                    <div style="font-size: 0.85rem;">
+                        <span style="color: var(--primary-green); font-weight: 600;">+₹{{ '{:,.2f}'.format(total_credits) }}</span> /
+                        <span style="color: var(--status-error); font-weight: 600;">-₹{{ '{:,.2f}'.format(total_debits) }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transactions Table -->
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date &amp; Time</th>
+                            <th>Reference</th>
+                            <th>Description</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Balance After</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transactions %}
+                        <tr>
+                            <td>{{ t.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+                            <td><span style="font-family: monospace; font-size: 0.82rem;">{{ t.transaction_reference }}</span></td>
+                            <td>{{ t.description or t.transaction_type|title }}</td>
+                            <td>
+                                <span class="badge {% if t.transaction_type == 'deposit' %}badge-success{% else %}badge-neutral{% endif %}">
+                                    {{ 'Credit' if t.transaction_type == 'deposit' else 'Debit' }}
+                                </span>
+                            </td>
+                            <td>
+                                <strong style="color: {% if t.transaction_type == 'deposit' %}var(--primary-green){% else %}var(--text-black){% endif %};">
+                                    {{ '+' if t.transaction_type == 'deposit' else '-' }}₹{{ '{:,.2f}'.format(t.amount) }}
+                                </strong>
+                            </td>
+                            <td>₹{{ '{:,.2f}'.format(t.balance_after) }}</td>
+                            <td>
+                                <span class="badge badge-success">{{ t.status|title }}</span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 28px; color: var(--text-muted);">
+                                No transactions found for the selected period.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border-color); font-size: 0.78rem; color: var(--text-light); text-align: center;">
+                This is a computer-generated bank account statement and requires no physical signature. SecureBank Financial Services Ltd.
+            </div>
+        </section>
+    </main>
+    <script defer src="{{ url_for('static', filename='js/global-loader.js') }}"></script>
+</body>
+</html>

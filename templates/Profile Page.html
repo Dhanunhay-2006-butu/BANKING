@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Profile</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- separate CSS: profile.css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/Profile Page.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body data-theme="{{ current_theme }}">
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" aria-label="Main navigation">
+        <div class="sidebar-brand">
+            <i class="fas fa-shield-alt"></i>
+            <span>SecureBank</span>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('account') }}"><i class="fas fa-user-circle"></i> My Account</a></li>
+                {% if user.is_admin %}<li><a href="{{ url_for('deposit') }}"><i class="fas fa-arrow-down"></i> Deposit</a></li>{% endif %}
+                <li><a href="{{ url_for('withdraw') }}"><i class="fas fa-arrow-up"></i> Withdraw</a></li>
+                <li><a href="{{ url_for('transfer') }}"><i class="fas fa-exchange-alt"></i> Transfer Money</a></li>
+                <li><a href="{{ url_for('transactions') }}"><i class="fas fa-receipt"></i> Transactions</a></li>
+                <li><a href="{{ url_for('cards') }}"><i class="fas fa-credit-card"></i> Cards</a></li>
+                <li><a href="{{ url_for('loans') }}"><i class="fas fa-hand-holding-usd"></i> Loans</a></li>
+                <li><a href="{{ url_for('statements') }}"><i class="fas fa-file-invoice"></i> Statements</a></li>
+                <li><a href="{{ url_for('support') }}"><i class="fas fa-headset"></i> Support</a></li>
+                <li class="active"><a href="{{ url_for('profile') }}"><i class="fas fa-id-badge"></i> Profile</a></li>
+                <li><a href="{{ url_for('settings') }}"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <ul>
+                <li><a href="{{ url_for('support') }}"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+        <!-- TOP NAVBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1>Profile</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                <button class="icon-btn" aria-label="Notifications"><i class="fas fa-bell"></i></button>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name={{ user.full_name|urlencode }}&background=D41514&color=fff&size=40" alt="{{ user.full_name }}">
+                    <span class="user-name">{{ user.full_name }}</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="profile-flash-messages">
+                    {% for category, message in messages %}
+                        <div class="profile-flash-message {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- PAGE HEADER -->
+        <section class="page-header">
+            <div>
+                <h2>My Profile</h2>
+                <p>View and manage your personal information.</p>
+            </div>
+            <a href="{{ url_for('edit_profile') }}" class="btn-edit-profile"><i class="fas fa-pen"></i> Edit Profile</a>
+        </section>
+
+        <!-- ===== PROFILE HEADER CARD ===== -->
+        <section class="profile-header">
+            <div class="profile-avatar">
+                <span>{{ user.full_name[0]|upper }}</span>
+                <span class="status-dot"></span>
+            </div>
+            <div class="profile-info">
+                <h3>{{ user.full_name }}</h3>
+                <p class="profile-id">Customer ID: {{ user.customer_id or 'Not assigned' }}</p>
+                <p class="profile-type">{{ account.account_type }}</p>
+                <span class="profile-status {{ 'active' if user.is_active else 'inactive' }}"><i class="fas fa-circle"></i> {{ 'Active' if user.is_active else 'Inactive' }}</span>
+            </div>
+            <div class="profile-decor"></div>
+        </section>
+
+        <!-- ===== TWO-COLUMN GRID ===== -->
+        <div class="two-col-grid">
+            <!-- Personal Information -->
+            <section class="info-card">
+                <h3><i class="fas fa-user"></i> Personal Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="label">Full Name</span>
+                        <span class="value">{{ user.full_name }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Email Address</span>
+                        <span class="value">{{ user.email }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Phone Number</span>
+                        <span class="value">{{ user.phone }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Date of Birth</span>
+                        <span class="value">{{ user.date_of_birth.strftime('%d %B %Y') if user.date_of_birth else 'Not provided' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Gender</span>
+                        <span class="value">{{ user.gender or 'Not specified' }}</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('edit_profile') }}" class="btn-edit"><i class="fas fa-pen"></i> Edit Information</a>
+            </section>
+
+            <!-- Address Information -->
+            <section class="info-card">
+                <h3><i class="fas fa-map-marker-alt"></i> Address Information</h3>
+                <div class="info-grid">
+                    <div class="info-item full-width">
+                        <span class="label">Address</span>
+                        <span class="value">{{ user.address or 'Not provided' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">City</span>
+                        <span class="value">{{ user.city or 'Not provided' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">State</span>
+                        <span class="value">{{ user.state or 'Not provided' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">PIN Code</span>
+                        <span class="value">{{ user.pin_code or 'Not provided' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Country</span>
+                        <span class="value">{{ user.country or 'India' }}</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('edit_profile') }}" class="btn-edit"><i class="fas fa-pen"></i> Edit Address</a>
+            </section>
+        </div>
+
+        <!-- ===== TWO-COLUMN: ACCOUNT INFO + PROFILE COMPLETION ===== -->
+        <div class="two-col-grid">
+            <!-- Bank Account Information -->
+            <section class="info-card">
+                <h3><i class="fas fa-university"></i> Bank Account Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="label">Account Number</span>
+                        <span class="value">{{ account.account_number }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Account Type</span>
+                        <span class="value">{{ account.account_type }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">IFSC Code</span>
+                        <span class="value">{{ account.ifsc_code }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Branch</span>
+                        <span class="value">{{ account.branch_name }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Account Status</span>
+                        <span class="value {{ 'active-status' if account.status == 'Active' else 'inactive-status' }}"><i class="fas fa-circle"></i> {{ account.status }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Account Created</span>
+                        <span class="value">{{ account.created_at.strftime('%d %B %Y') }}</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('account') }}" class="btn-view"><i class="fas fa-eye"></i> View Account Details</a>
+            </section>
+
+            <!-- Profile Completion -->
+            <section class="completion-card">
+                <h3><i class="fas fa-tasks"></i> Profile Completion</h3>
+                <div class="completion-value">85% Complete</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width:85%;"></div>
+                </div>
+                <ul class="checklist">
+                    <li><i class="fas fa-check-circle completed"></i> Personal Information</li>
+                    <li><i class="fas fa-check-circle completed"></i> Contact Information</li>
+                    <li><i class="fas fa-check-circle completed"></i> Address Information</li>
+                    <li><i class="fas fa-circle incomplete"></i> Security Settings</li>
+                </ul>
+            </section>
+        </div>
+
+        <!-- ===== TWO-COLUMN: SECURITY + NOTIFICATIONS ===== -->
+        <div class="two-col-grid">
+            <!-- Security Settings -->
+            <section class="security-card">
+                <h3><i class="fas fa-shield-alt"></i> Security & Login</h3>
+                <div class="security-item">
+                    <span><i class="fas fa-lock"></i> Password</span>
+                    <span class="sec-info">{{ 'Last changed ' + user.password_changed_at.strftime('%d %B %Y') if user.password_changed_at else 'Password never changed' }}</span>
+                    <a href="#" class="sec-action">Change</a>
+                </div>
+                <div class="security-item">
+                    <span><i class="fas fa-mobile-alt"></i> Two-Step Verification</span>
+                    <span class="sec-status enabled">Enabled</span>
+                </div>
+                <div class="security-item">
+                    <span><i class="fas fa-bell"></i> Login Alerts</span>
+                    <span class="sec-status enabled">Enabled</span>
+                </div>
+                <div class="security-item">
+                    <span><i class="fas fa-clock"></i> Last Login</span>
+                    <span class="sec-info">{{ user.last_login.strftime('%d %B %Y, %I:%M %p') if user.last_login else 'Never logged in' }}</span>
+                </div>
+                <div class="security-actions">
+                    <a href="{{ url_for('settings') }}" class="btn-security"><i class="fas fa-key"></i> Change Password</a>
+                    <a href="{{ url_for('settings') }}" class="btn-security-outline"><i class="fas fa-cog"></i> Security Settings</a>
+                </div>
+            </section>
+
+            <!-- Notification Preferences -->
+            <section class="notifications-card">
+                <h3><i class="fas fa-bell"></i> Notification Preferences</h3>
+                <div class="toggle-item">
+                    <span>Transaction Alerts</span>
+                    <label class="toggle">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-item">
+                    <span>Login Alerts</span>
+                    <label class="toggle">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-item">
+                    <span>Deposit Notifications</span>
+                    <label class="toggle">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-item">
+                    <span>Transfer Notifications</span>
+                    <label class="toggle">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-item">
+                    <span>Marketing Notifications</span>
+                    <label class="toggle">
+                        <input type="checkbox">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </section>
+        </div>
+
+        <!-- ===== TWO-COLUMN: RECENT ACTIVITY + QUICK ACTIONS ===== -->
+        <div class="two-col-grid">
+            <!-- Recent Activity -->
+            <section class="timeline-card">
+                <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <span class="timeline-dot"></span>
+                        <div>
+                            <span class="tl-title">Profile Updated</span>
+                            <span class="tl-date">20 August 2026</span>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <span class="timeline-dot"></span>
+                        <div>
+                            <span class="tl-title">Password Changed</span>
+                            <span class="tl-date">22 August 2026</span>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <span class="timeline-dot"></span>
+                        <div>
+                            <span class="tl-title">Successful Login</span>
+                            <span class="tl-date">24 August 2026</span>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <span class="timeline-dot"></span>
+                        <div>
+                            <span class="tl-title">Account Viewed</span>
+                            <span class="tl-date">24 August 2026</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Actions -->
+            <section class="quick-actions">
+                <div class="action-card">
+                    <i class="fas fa-user-circle"></i>
+                    <h4>My Account</h4>
+                    <p>View account details</p>
+                    <a href="{{ url_for('account') }}"><i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="action-card">
+                    <i class="fas fa-arrow-down"></i>
+                    <h4>Deposit Money</h4>
+                    <p>Add funds securely</p>
+                    <a href="{{ url_for('deposit') }}"><i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="action-card">
+                    <i class="fas fa-exchange-alt"></i>
+                    <h4>Transfer Money</h4>
+                    <p>Send to others</p>
+                    <a href="{{ url_for('transfer') }}"><i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="action-card">
+                    <i class="fas fa-receipt"></i>
+                    <h4>Transaction History</h4>
+                    <p>View all activity</p>
+                    <a href="{{ url_for('transactions') }}"><i class="fas fa-arrow-right"></i></a>
+                </div>
+            </section>
+        </div>
+
+        <!-- ===== SAVE / CANCEL ACTIONS (editable interface preview) ===== -->
+        <section class="edit-actions">
+            <button class="btn-save"><i class="fas fa-save"></i> Save Changes</button>
+            <button class="btn-cancel">Cancel</button>
+        </section>
+
+        <!-- ===== SUPPORT CARD ===== -->
+        <section class="support-section">
+            <div class="support-card">
+                <i class="fas fa-life-ring"></i>
+                <div>
+                    <h3>Need Help?</h3>
+                    <p>Our support team can help you update your account information and security settings.</p>
+                    <div class="support-buttons">
+                        <a href="{{ url_for('support') }}" class="btn-support-primary">Contact Support</a>
+                        <a href="{{ url_for('support') }}" class="btn-support-secondary">Help Center</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== FOOTER ===== -->
+        <footer class="footer">
+            <p>© 2026 SecureBank. All Rights Reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms & Conditions</a>
+                <a href="#">Help Center</a>
+            </div>
+        </footer>
+    </main>
+    <script defer src="{{ url_for('static', filename='js/global-loader.js') }}"></script>
+</body>
+</html>

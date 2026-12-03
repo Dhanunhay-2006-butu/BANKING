@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Deposit</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- separate CSS: deposit.css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/Deposit Money.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body data-theme="{{ current_theme }}">
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" aria-label="Main navigation">
+        <div class="sidebar-brand">
+            <i class="fas fa-shield-alt"></i>
+            <span>SecureBank</span>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('account') }}"><i class="fas fa-user-circle"></i> My Account</a></li>
+                <li class="active"><a href="{{ url_for('deposit') }}"><i class="fas fa-arrow-down"></i> Deposit</a></li>
+                <li><a href="{{ url_for('withdraw') }}"><i class="fas fa-arrow-up"></i> Withdraw</a></li>
+                <li><a href="{{ url_for('transfer') }}"><i class="fas fa-exchange-alt"></i> Transfer Money</a></li>
+                <li><a href="{{ url_for('transactions') }}"><i class="fas fa-receipt"></i> Transactions</a></li>
+                <li><a href="{{ url_for('cards') }}"><i class="fas fa-credit-card"></i> Cards</a></li>
+                <li><a href="{{ url_for('loans') }}"><i class="fas fa-hand-holding-usd"></i> Loans</a></li>
+                <li><a href="{{ url_for('statements') }}"><i class="fas fa-file-invoice"></i> Statements</a></li>
+                <li><a href="{{ url_for('support') }}"><i class="fas fa-headset"></i> Support</a></li>
+                <li><a href="{{ url_for('profile') }}"><i class="fas fa-id-badge"></i> Profile</a></li>
+                <li><a href="{{ url_for('settings') }}"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <ul>
+                <li><a href="{{ url_for('support') }}"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+        <!-- TOP NAVBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1>Deposit Money</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                <button class="icon-btn" aria-label="Notifications"><i class="fas fa-bell"></i></button>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name={{ user.full_name|urlencode }}&background=D41514&color=fff&size=40" alt="{{ user.full_name }}">
+                    <span class="user-name">{{ user.full_name }}</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}" role="alert">
+                        <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' if category == 'error' else 'info-circle' }}"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- PAGE HEADER -->
+        <section class="page-header">
+            <div>
+                <h2>Deposit Money</h2>
+                <p>{% if user.is_admin %}Add money securely to any customer account.{% else %}Add money securely to your bank account.{% endif %}</p>
+            </div>
+            <div class="header-summary">
+                <div class="hs-item">
+                    <span class="hs-label">Available Balance</span>
+                    <span class="hs-value">₹{{ '{:,.2f}'.format(user.balance) }}</span>
+                </div>
+                <div class="hs-item">
+                    <span class="hs-label">Account</span>
+                    <span class="hs-value">{{ (account.account_type if account else 'N/A') }}</span>
+                </div>
+                <div class="hs-item">
+                    <span class="hs-label">Account Number</span>
+                    <span class="hs-value">{{ account.account_number if account else 'N/A' }}</span>
+                </div>
+                <div class="hs-item">
+                    <span class="hs-label">Status</span>
+                    <span class="hs-value {{ 'active' if user.is_active else 'inactive' }}"><i class="fas fa-circle"></i> {{ 'Active' if user.is_active else 'Inactive' }}</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== DEPOSIT GRID ===== -->
+        <div class="deposit-grid">
+            <!-- MAIN DEPOSIT FORM -->
+            <section class="deposit-form-card">
+                <h3><i class="fas fa-wallet"></i> {% if user.is_admin %}Add Money to Customer Account{% else %}Add Money to Your Account{% endif %}</h3>
+                
+                <!-- ✅ FIXED: Form with proper action and method -->
+                <form action="{{ url_for('deposit') }}" method="post" id="deposit-form" data-current-balance="{{ user.balance | default(0) }}">
+                    {% if user.is_admin %}
+                    <div class="amount-group">
+                        <label for="target-account">Customer Account Number</label>
+                        <div class="input-currency">
+                            <span class="currency-symbol"><i class="fas fa-user"></i></span>
+                            <input type="text" id="target-account" name="target-account" placeholder="Enter customer account number" required>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="current-balance-box">
+                        <span class="cb-label">Current Balance</span>
+                        <span class="cb-amount">₹{{ '{:,.2f}'.format(user.balance) }}</span>
+                    </div>
+
+                    <!-- Amount Input -->
+                    <div class="amount-group">
+                        <label for="deposit-amount">Enter Deposit Amount</label>
+                        <div class="input-currency">
+                            <span class="currency-symbol">₹</span>
+                            <input type="number" id="deposit-amount" name="deposit-amount" 
+                                   min="1" step="100" placeholder="0.00" required>
+                        </div>
+                        <div class="quick-amounts">
+                            <button type="button" class="quick-btn" data-amount="500">₹500</button>
+                            <button type="button" class="quick-btn" data-amount="1000">₹1,000</button>
+                            <button type="button" class="quick-btn" data-amount="2000">₹2,000</button>
+                            <button type="button" class="quick-btn" data-amount="5000">₹5,000</button>
+                            <button type="button" class="quick-btn" data-amount="10000">₹10,000</button>
+                        </div>
+                    </div>
+
+                    <!-- Deposit Method -->
+                    <div class="method-section">
+                        <p class="method-title">Select Deposit Method</p>
+                        <div class="method-grid">
+                            <label class="method-card">
+                                <input type="radio" name="method" value="bank" checked>
+                                <i class="fas fa-university"></i>
+                                <span class="method-name">Bank Transfer</span>
+                                <small>Transfer from another bank account</small>
+                            </label>
+                            <label class="method-card">
+                                <input type="radio" name="method" value="upi">
+                                <i class="fas fa-mobile-alt"></i>
+                                <span class="method-name">UPI</span>
+                                <small>Deposit using your UPI account</small>
+                            </label>
+                            <label class="method-card">
+                                <input type="radio" name="method" value="cash">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <span class="method-name">Cash Deposit</span>
+                                <small>Record a cash deposit</small>
+                            </label>
+                            <label class="method-card">
+                                <input type="radio" name="method" value="other">
+                                <i class="fas fa-ellipsis-h"></i>
+                                <span class="method-name">Other</span>
+                                <small>Other deposit method</small>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="desc-group">
+                        <label for="deposit-desc">Transaction Description <span>(optional)</span></label>
+                        <input type="text" id="deposit-desc" name="deposit-desc" placeholder="Enter a description for this deposit">
+                    </div>
+
+                    <!-- Deposit Summary -->
+                    <div class="summary-box">
+                        <h4><i class="fas fa-receipt"></i> Deposit Summary</h4>
+                        <div class="summary-row">
+                            <span>Deposit Amount</span>
+                            <span class="highlight">₹<span id="deposit-summary-amount">0</span></span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Current Balance</span>
+                            <span>₹{{ '{:,.2f}'.format(user.balance) }}</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>New Balance</span>
+                            <span class="new-balance">₹<span id="new-balance-amount">{{ '{:,.2f}'.format(user.balance) }}</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Security Notice -->
+                    <div class="security-box">
+                        <i class="fas fa-shield-alt shield-icon"></i>
+                        <div>
+                            <strong><i class="fas fa-lock"></i> Secure Deposit</strong>
+                            <p>Your transaction information is protected and securely processed.</p>
+                        </div>
+                        <span class="secure-badge"><i class="fas fa-check-circle"></i> Secured</span>
+                    </div>
+
+                    <!-- ✅ FIXED: Action Buttons with proper submit -->
+                    <div class="action-buttons">
+                        <button type="submit" class="btn-primary" id="deposit-btn">
+                            <i class="fas fa-arrow-down"></i> Deposit Money
+                        </button>
+                        <button type="reset" class="btn-secondary">Cancel</button>
+                    </div>
+
+                    <!-- Important Info -->
+                    <div class="info-note">
+                        <i class="fas fa-info-circle"></i>
+                        Please verify the account details and amount before confirming your deposit.
+                    </div>
+                </form>
+            </section>
+
+            <!-- ===== RECENT DEPOSITS SIDEBAR ===== -->
+            <aside class="recent-deposits">
+                <div class="recent-header">
+                    <h3><i class="fas fa-clock"></i> Recent Deposits</h3>
+                    <a href="{{ url_for('transactions') }}" class="view-all">View All</a>
+                </div>
+                <ul class="recent-list">
+                    {% for transaction in recent_deposits %}
+                    <li>
+                        <i class="fas fa-arrow-down tx-icon deposit"></i>
+                        <div class="tx-info">
+                            <span class="tx-name">{{ transaction.description or 'Deposit' }}</span>
+                            <span class="tx-date">{{ transaction.created_at.strftime('%d %b %Y') }}</span>
+                        </div>
+                        <span class="tx-amount positive">+₹{{ '{:,.2f}'.format(transaction.amount) }}</span>
+                        <span class="tx-status {{ transaction.status|lower }}">{{ transaction.status }}</span>
+                    </li>
+                    {% else %}
+                    <li>
+                        <div class="tx-info">
+                            <span class="tx-name">No recent deposits</span>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                <!-- Support Card -->
+                <div class="support-card">
+                    <h4><i class="fas fa-life-ring"></i> Need Help?</h4>
+                    <p>Contact our support team for assistance with your banking transaction.</p>
+                    <div class="support-buttons">
+                        <a href="{{ url_for('support') }}" class="btn-support-primary">Contact Support</a>
+                        <a href="{{ url_for('support') }}" class="btn-support-secondary">Help Center</a>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <footer class="footer">
+            <p>© 2026 SecureBank. All Rights Reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms & Conditions</a>
+                <a href="#">Help Center</a>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ===== JAVASCRIPT FOR DEPOSIT FUNCTIONALITY ===== -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('💳 Deposit page loaded successfully');
+        
+        // Get elements
+        const amountInput = document.getElementById('deposit-amount');
+        const summaryAmount = document.getElementById('deposit-summary-amount');
+        const newBalance = document.getElementById('new-balance-amount');
+        const currentBalance = parseFloat(document.getElementById('deposit-form').getAttribute('data-current-balance')) || 0;
+        const depositForm = document.getElementById('deposit-form');
+        const depositBtn = document.getElementById('deposit-btn');
+        
+        console.log('💰 Current balance:', currentBalance);
+
+        // ✅ Update summary when amount changes
+        amountInput.addEventListener('input', function() {
+            const amount = parseFloat(this.value) || 0;
+            summaryAmount.textContent = amount.toFixed(2);
+            const newBal = currentBalance + amount;
+            newBalance.textContent = newBal.toFixed(2);
+            
+            // Debug log
+            console.log('📊 Amount changed:', amount, 'New balance would be:', newBal);
+        });
+
+        // ✅ Quick amount buttons
+        document.querySelectorAll('.quick-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const amount = this.dataset.amount;
+                amountInput.value = amount;
+                amountInput.dispatchEvent(new Event('input'));
+                
+                // Highlight active button
+                document.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                console.log('⚡ Quick amount selected:', amount);
+            });
+        });
+
+        // ✅ Form submit validation and debugging
+        depositForm.addEventListener('submit', function(e) {
+            const amount = parseFloat(amountInput.value);
+            console.log('📤 Form submitted with amount:', amount);
+            
+            // Validate amount
+            if (!amount || amount <= 0) {
+                e.preventDefault();
+                alert('❌ Please enter a valid amount greater than 0.');
+                console.log('❌ Invalid amount, form prevented');
+                return false;
+            }
+            
+            console.log('✅ Form validation passed, submitting...');
+            console.log('📤 Sending data:', {
+                'deposit-amount': amount,
+                'method': document.querySelector('input[name="method"]:checked')?.value || 'bank',
+                'deposit-desc': document.getElementById('deposit-desc').value
+            });
+            
+            // Show loading state
+            depositBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            depositBtn.disabled = true;
+            
+            // Allow form to submit
+            return true;
+        });
+
+        // ✅ Reset button functionality
+        document.querySelector('.btn-secondary').addEventListener('click', function(e) {
+            e.preventDefault();
+            amountInput.value = '';
+            amountInput.dispatchEvent(new Event('input'));
+            document.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('deposit-desc').value = '';
+            console.log('🔄 Form reset');
+        });
+
+        console.log('✅ Deposit page ready');
+    });
+    </script>
+    <script defer src="{{ url_for('static', filename='js/global-loader.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Register</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- separate CSS: register.css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/Registration Page.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body data-theme="{{ current_theme }}">
+    <!-- ===== SPLIT SCREEN ===== -->
+    <div class="register-wrapper">
+        <!-- LEFT: Branding -->
+        <aside class="register-visual">
+            <div class="visual-content">
+                <div class="visual-logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>SecureBank</span>
+                </div>
+                <h1>Open Your Bank Account</h1>
+                <p>Join SecureBank and experience simple, secure, and modern digital banking.</p>
+                <ul class="benefits">
+                    <li><i class="fas fa-shield-alt"></i> Secure Banking</li>
+                    <li><i class="fas fa-bolt"></i> Fast Transactions</li>
+                    <li><i class="fas fa-clock"></i> 24/7 Account Access</li>
+                </ul>
+                <!-- decorative shapes -->
+                <div class="deco-shape d1"></div>
+                <div class="deco-shape d2"></div>
+                <div class="deco-shape d3"></div>
+            </div>
+        </aside>
+
+        <!-- RIGHT: Registration Form -->
+        <main class="register-form-wrapper">
+            <div class="register-card">
+                <!-- small logo for mobile/tablet -->
+                <div class="form-logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>SecureBank</span>
+                </div>
+                <h2>Create Your Account</h2>
+                <p class="form-subtitle">Enter your details to open your SecureBank account.</p>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="form-messages" role="alert">
+                            {% for category, message in messages %}
+                                <p class="message-{{ category }}">{{ message }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Step Indicator -->
+                <div class="step-indicator">
+                    <span class="step active">Step 1 <span>Personal</span></span>
+                    <span class="step">Step 2 <span>Address</span></span>
+                    <span class="step">Step 3 <span>Account</span></span>
+                </div>
+
+                <form class="register-form" action="{{ url_for('register') }}" method="post">
+
+                    <!-- ===== SECTION 1: PERSONAL ===== -->
+                    <fieldset class="form-section">
+                        <legend><i class="fas fa-user-circle"></i> Personal Information</legend>
+                        <div class="form-row two-col">
+                            <div class="form-group">
+                                <label for="fullname">Full Name</label>
+                                <div class="input-group">
+                                    <i class="fas fa-user input-icon"></i>
+                                    <input type="text" id="fullname" name="full_name" placeholder="Enter your full name" autocomplete="name" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email Address</label>
+                                <div class="input-group">
+                                    <i class="fas fa-envelope input-icon"></i>
+                                    <input type="email" id="email" name="email" placeholder="Enter your email address" autocomplete="email" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="username">Username</label>
+                                <div class="input-group">
+                                    <i class="fas fa-at input-icon"></i>
+                                    <input type="text" id="username" name="username" placeholder="Choose a username" autocomplete="username" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row two-col">
+                            <div class="form-group">
+                                <label for="phone">Phone Number</label>
+                                <div class="input-group">
+                                    <i class="fas fa-phone input-icon"></i>
+                                    <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" autocomplete="tel" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="dob">Date of Birth</label>
+                                <div class="input-group">
+                                    <i class="fas fa-calendar-alt input-icon"></i>
+                                    <input type="date" id="dob">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="gender">Gender</label>
+                                <div class="input-group select-group">
+                                    <i class="fas fa-venus-mars input-icon"></i>
+                                    <select id="gender">
+                                        <option value="">Select gender</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                        <option value="other">Other</option>
+                                        <option value="prefer-not">Prefer not to say</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- ===== SECTION 2: ADDRESS ===== -->
+                    <fieldset class="form-section">
+                        <legend><i class="fas fa-home"></i> Address Information</legend>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="address">Address</label>
+                                <div class="input-group textarea-group">
+                                    <i class="fas fa-map-pin input-icon"></i>
+                                    <textarea id="address" rows="3" placeholder="Enter your complete address"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row two-col">
+                            <div class="form-group">
+                                <label for="city">City</label>
+                                <div class="input-group">
+                                    <i class="fas fa-city input-icon"></i>
+                                    <input type="text" id="city" placeholder="Enter your city">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="state">State</label>
+                                <div class="input-group">
+                                    <i class="fas fa-map-marker-alt input-icon"></i>
+                                    <input type="text" id="state" placeholder="Enter your state">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pincode">PIN Code</label>
+                                <div class="input-group">
+                                    <i class="fas fa-mail-bulk input-icon"></i>
+                                    <input type="text" id="pincode" placeholder="Enter PIN code">
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- ===== SECTION 3: ACCOUNT ===== -->
+                    <fieldset class="form-section">
+                        <legend><i class="fas fa-university"></i> Account Information</legend>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="account-type">Account Type</label>
+                                <div class="input-group select-group">
+                                    <i class="fas fa-wallet input-icon"></i>
+                                    <select id="account-type">
+                                        <option value="savings">Savings Account</option>
+                                        <option value="current">Current Account</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row two-col">
+                            <div class="form-group">
+                                <label for="password">Password</label>
+                                <div class="input-group">
+                                    <i class="fas fa-lock input-icon"></i>
+                                    <input type="password" id="password" name="password" placeholder="Create a password" autocomplete="new-password" required>
+                                    <button type="button" class="toggle-password" aria-label="Show password">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="confirm-password">Confirm Password</label>
+                                <div class="input-group">
+                                    <i class="fas fa-lock input-icon"></i>
+                                    <input type="password" id="confirm-password" name="confirm_password" placeholder="Confirm your password" autocomplete="new-password" required>
+                                    <button type="button" class="toggle-password" aria-label="Show password">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Password requirements -->
+                        <div class="password-requirements">
+                            <i class="fas fa-info-circle"></i>
+                            <div>
+                                <strong>Password must contain:</strong>
+                                <ul>
+                                    <li><span class="req-dot"></span> At least 8 characters</li>
+                                    <li><span class="req-dot"></span> One uppercase letter</li>
+                                    <li><span class="req-dot"></span> One number</li>
+                                    <li><span class="req-dot"></span> One special character</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Password strength indicator (CSS only visual) -->
+                        <div class="strength-meter">
+                            <div class="strength-bar weak"></div>
+                            <div class="strength-bar medium"></div>
+                            <div class="strength-bar strong"></div>
+                            <span class="strength-label">Weak</span>
+                        </div>
+                    </fieldset>
+
+                    <!-- Terms -->
+                    <div class="terms-group">
+                        <label class="terms-check">
+                            <input type="checkbox" required>
+                            <span>I agree to the <a href="#">Terms & Conditions</a> and <a href="#">Privacy Policy</a>.</span>
+                        </label>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="btn-register">
+                        <i class="fas fa-user-plus"></i> Create Bank Account
+                    </button>
+
+                    <!-- Login link -->
+                    <p class="login-link">
+                        Already have an account?
+                        <a href="{{ url_for('login') }}">Login Here</a>
+                    </p>
+
+                    <!-- Security notice -->
+                    <div class="security-note">
+                        <i class="fas fa-shield-alt"></i>
+                        <span><strong>Secure Registration</strong> — Your personal information is protected.</span>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+    <script defer src="{{ url_for('static', filename='js/global-loader.js') }}"></script>
+</body>
+</html>

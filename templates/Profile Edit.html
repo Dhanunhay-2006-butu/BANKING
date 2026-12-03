@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Edit Profile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/Profile Page.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/Profile Edit.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body data-theme="{{ current_theme }}">
+    <aside class="sidebar" aria-label="Main navigation">
+        <div class="sidebar-brand">
+            <i class="fas fa-shield-alt"></i>
+            <span>SecureBank</span>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('account') }}"><i class="fas fa-user-circle"></i> My Account</a></li>
+                {% if user.is_admin %}<li><a href="{{ url_for('deposit') }}"><i class="fas fa-arrow-down"></i> Deposit</a></li>{% endif %}
+                <li><a href="{{ url_for('withdraw') }}"><i class="fas fa-arrow-up"></i> Withdraw</a></li>
+                <li><a href="{{ url_for('transfer') }}"><i class="fas fa-exchange-alt"></i> Transfer Money</a></li>
+                <li><a href="{{ url_for('transactions') }}"><i class="fas fa-receipt"></i> Transactions</a></li>
+                <li><a href="{{ url_for('cards') }}"><i class="fas fa-credit-card"></i> Cards</a></li>
+                <li><a href="{{ url_for('loans') }}"><i class="fas fa-hand-holding-usd"></i> Loans</a></li>
+                <li><a href="{{ url_for('statements') }}"><i class="fas fa-file-invoice"></i> Statements</a></li>
+                <li><a href="{{ url_for('support') }}"><i class="fas fa-headset"></i> Support</a></li>
+                <li class="active"><a href="{{ url_for('profile') }}"><i class="fas fa-id-badge"></i> Profile</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <ul>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left"><h1>Edit Profile</h1></div>
+            <div class="topbar-right">
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name={{ user.full_name|urlencode }}&background=D41514&color=fff&size=40" alt="{{ user.full_name }}">
+                    <span class="user-name">{{ user.full_name }}</span>
+                </div>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="edit-page-header">
+            <div>
+                <h2>My Profile</h2>
+                <p>Keep your personal and contact information up to date.</p>
+            </div>
+            <span class="profile-badge"><i class="fas fa-lock"></i> Secure details</span>
+        </section>
+
+        <form method="post" class="profile-form">
+            <section class="form-card">
+                <div class="form-card-heading">
+                    <div class="heading-icon"><i class="fas fa-user"></i></div>
+                    <div><h3>Personal information</h3><p>These details help us identify you.</p></div>
+                </div>
+                <div class="form-grid">
+                    <label>Full name <input type="text" name="full_name" value="{{ user.full_name }}" required maxlength="100"></label>
+                    <label>Email address <input type="email" name="email" value="{{ user.email }}" required maxlength="120"></label>
+                    <label>Phone number <input type="tel" name="phone" value="{{ user.phone or '' }}" required maxlength="20"></label>
+                    <label>Date of birth <input type="date" name="date_of_birth" value="{{ user.date_of_birth.strftime('%Y-%m-%d') if user.date_of_birth else '' }}"></label>
+                    <label>Gender
+                        <select name="gender">
+                            <option value="">Prefer not to say</option>
+                            <option value="Female" {{ 'selected' if user.gender == 'Female' else '' }}>Female</option>
+                            <option value="Male" {{ 'selected' if user.gender == 'Male' else '' }}>Male</option>
+                            <option value="Other" {{ 'selected' if user.gender == 'Other' else '' }}>Other</option>
+                        </select>
+                    </label>
+                    <label>Username <input type="text" value="{{ user.username }}" readonly></label>
+                </div>
+            </section>
+
+            <section class="form-card">
+                <div class="form-card-heading">
+                    <div class="heading-icon"><i class="fas fa-map-marker-alt"></i></div>
+                    <div><h3>Address information</h3><p>Use your current residential address.</p></div>
+                </div>
+                <div class="form-grid">
+                    <label class="full-width">Address <textarea name="address" rows="3" maxlength="1000">{{ user.address or '' }}</textarea></label>
+                    <label>City <input type="text" name="city" value="{{ user.city or '' }}" maxlength="100"></label>
+                    <label>State <input type="text" name="state" value="{{ user.state or '' }}" maxlength="100"></label>
+                    <label>PIN code <input type="text" name="pin_code" value="{{ user.pin_code or '' }}" maxlength="20"></label>
+                    <label>Country <input type="text" name="country" value="{{ user.country or 'India' }}" maxlength="100"></label>
+                </div>
+            </section>
+
+            <div class="form-actions">
+                <a href="{{ url_for('profile') }}" class="cancel-button">Cancel</a>
+                <button type="submit" class="save-button"><i class="fas fa-check"></i> Save changes</button>
+            </div>
+        </form>
+    </main>
+    <script defer src="{{ url_for('static', filename='js/global-loader.js') }}"></script>
+</body>
+</html>

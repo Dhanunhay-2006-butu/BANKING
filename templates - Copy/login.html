@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Login</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- separate CSS: login.css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body>
+    <!-- ===== SPLIT SCREEN ===== -->
+    <div class="login-wrapper">
+        <!-- LEFT: Banking Visual -->
+        <aside class="login-visual">
+            <div class="visual-content">
+                <div class="visual-logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>SecureBank</span>
+                </div>
+                <h1>Welcome Back</h1>
+                <p>Securely access your account and manage your finances with confidence.</p>
+                <div class="security-badge">
+                    <i class="fas fa-shield-alt"></i>
+                    <i class="fas fa-lock"></i>
+                    <span>Your Security Is Our Priority</span>
+                </div>
+                <!-- decorative shapes -->
+                <div class="deco-shape shape-1"></div>
+                <div class="deco-shape shape-2"></div>
+                <div class="deco-shape shape-3"></div>
+                <div class="deco-shape shape-4"></div>
+            </div>
+        </aside>
+
+        <!-- RIGHT: Login Form -->
+        <main class="login-form-wrapper">
+            <div class="login-card">
+                <!-- small logo for mobile/tablet -->
+                <div class="form-logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>SecureBank</span>
+                </div>
+                <h2>Login to Your Account</h2>
+                <p class="form-subtitle">Enter your credentials to continue.</p>
+
+                <form class="login-form" action="{{ url_for('login') }}" method="post">
+                    <!-- Email -->
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <div class="input-group">
+                            <i class="fas fa-envelope input-icon"></i>
+                            <input type="text" id="username" name="username" placeholder="Enter your username" autocomplete="username" required>
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="input-group">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+                            <button type="button" class="toggle-password" aria-label="Show password">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Remember & Forgot -->
+                    <div class="form-options">
+                        <label class="remember-check">
+                            <input type="checkbox" checked>
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#" class="forgot-link">Forgot Password?</a>
+                    </div>
+
+                    <!-- Login Button -->
+                    <button type="submit" class="btn-login">
+                        <i class="fas fa-lock"></i> Login Securely
+                    </button>
+
+                    <!-- Divider -->
+                    <div class="divider">
+                        <span>OR</span>
+                    </div>
+
+                    <!-- Secondary button -->
+                    <button type="button" class="btn-secondary">
+                        <i class="fas fa-id-card"></i> Login with SecureBank ID
+                    </button>
+
+                    <!-- Register link -->
+                    <p class="register-link">
+                        Don't have an account?
+                        <a href="{{ url_for('register') }}">Create New Account</a>
+                    </p>
+
+                    <!-- Security notice -->
+                    <div class="security-note">
+                        <i class="fas fa-shield-alt"></i>
+                        <span><strong>256-bit Secure Login</strong> — Your information is protected</span>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Admin Transfer Management</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- CSS: admin-transfers.css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-transfers.css') }}">
+</head>
+<body>
+    <!-- ===== ADMIN SIDEBAR ===== -->
+    <aside class="sidebar" aria-label="Admin navigation">
+        <div class="sidebar-brand">
+            <i class="fas fa-shield-alt"></i>
+            <div>
+                <span>SecureBank</span>
+                <span class="brand-sub">Admin Panel</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('admin_customers') }}"><i class="fas fa-users"></i> Customers</a></li>
+                <li><a href="{{ url_for('admin_accounts') }}"><i class="fas fa-university"></i> Accounts</a></li>
+                <li><a href="{{ url_for('admin_transactions') }}"><i class="fas fa-receipt"></i> Transactions</a></li>
+                <li><a href="{{ url_for('deposit') }}"><i class="fas fa-arrow-down"></i> Deposits</a></li>
+                <li><a href="{{ url_for('admin_withdrawals') }}"><i class="fas fa-arrow-up"></i> Withdrawals</a></li>
+                <li class="active"><a href="{{ url_for('admin_transfers') }}"><i class="fas fa-exchange-alt"></i> Transfers</a></li>
+                <li><a href="{{ url_for('admin_reports') }}"><i class="fas fa-chart-bar"></i> Reports</a></li>
+                <li><a href="{{ url_for('admin_notifications') }}"><i class="fas fa-bell"></i> Notifications</a></li>
+                <li><a href="{{ url_for('admin_settings') }}"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <ul>
+                <li><a href="#"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+        <!-- TOP NAVBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1>Transfer Management</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search transfers...">
+                </div>
+                <button class="icon-btn" aria-label="Notifications"><i class="fas fa-bell"></i></button>
+                <div class="admin-profile">
+                    <img src="https://ui-avatars.com/api/?name=Administrator&background=0F5BFF&color=fff&size=40" alt="Administrator">
+                    <span class="admin-name">Administrator</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE HEADER -->
+        <section class="page-header">
+            <div>
+                <h2>Transfer Management</h2>
+                <p>Monitor, review, and manage customer money transfer transactions.</p>
+            </div>
+            <div class="header-actions">
+                <a href="#" class="btn-download"><i class="fas fa-download"></i> Export Transfers</a>
+                <a href="#" class="btn-generate"><i class="fas fa-file-alt"></i> Generate Report</a>
+            </div>
+        </section>
+
+        <!-- ===== TRANSFER STATISTICS ===== -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-exchange-alt"></i>
+                <span class="stat-number">{{ total_transfers|default(0) }}</span>
+                <span class="stat-label">Total Transfers</span>
+                <span class="stat-trend positive"><i class="fas fa-arrow-up"></i> 14.2%</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-check-circle"></i>
+                <span class="stat-number">0</span>
+                <span class="stat-label">Successful</span>
+                <span class="stat-trend positive"><i class="fas fa-arrow-up"></i> 9.5%</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-clock"></i>
+                <span class="stat-number">0</span>
+                <span class="stat-label">Pending</span>
+                <span class="stat-trend negative"><i class="fas fa-arrow-down"></i> 2.8%</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-times-circle"></i>
+                <span class="stat-number">0</span>
+                <span class="stat-label">Failed</span>
+                <span class="stat-trend negative"><i class="fas fa-arrow-down"></i> 1.9%</span>
+            </div>
+        </section>
+
+        <!-- ===== TRANSFER TABLE ===== -->
+        <section class="table-section">
+            <div class="table-header">
+                <h3><i class="fas fa-list"></i> Transfer Transactions</h3>
+                <span class="table-count">{{ transfers|length if transfers else 0 }} records</span>
+            </div>
+            <div class="table-container">
+                <table class="transfer-table">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Sender</th>
+                            <th>Sender Account</th>
+                            <th>Recipient</th>
+                            <th>Recipient Account</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Date &amp; Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if transfers %}
+                            {% for transfer in transfers %}
+                            <tr>
+                                <td><span class="tx-id">{{ transfer.transaction_reference }}</span></td>
+                                <td>{{ transfer.sender_name }}</td>
+                                <td>{{ transfer.sender_account }}</td>
+                                <td>{{ transfer.recipient_name }}</td>
+                                <td>{{ transfer.recipient_account }}</td>
+                                <td><span class="type-badge">{{ transfer.transfer_type }}</span></td>
+                                <td class="amount-negative">-₹{{ "%.2f"|format(transfer.amount) }}</td>
+                                <td>{{ transfer.transaction_date.strftime('%d %b %Y %H:%M') }}</td>
+                                <td>
+                                    {% if transfer.status == 'Success' %}
+                                        <span class="status-badge success">Success</span>
+                                    {% elif transfer.status == 'Pending' %}
+                                        <span class="status-badge pending">Pending</span>
+                                    {% elif transfer.status == 'Failed' %}
+                                        <span class="status-badge failed">Failed</span>
+                                    {% elif transfer.status == 'Cancelled' %}
+                                        <span class="status-badge cancelled">Cancelled</span>
+                                    {% else %}
+                                        <span class="status-badge">{{ transfer.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="action-dropdown">
+                                        <button class="action-btn"><i class="fas fa-ellipsis-v"></i></button>
+                                        <div class="action-menu">
+                                            <a href="#"><i class="fas fa-eye"></i> View</a>
+                                            <a href="#"><i class="fas fa-user"></i> View Sender</a>
+                                            <a href="#"><i class="fas fa-user-check"></i> View Recipient</a>
+                                            <a href="#"><i class="fas fa-university"></i> View Accounts</a>
+                                            <a href="#"><i class="fas fa-download"></i> Download Receipt</a>
+                                            <a href="#"><i class="fas fa-check-circle"></i> Mark as Reviewed</a>
+                                            <a href="#"><i class="fas fa-flag"></i> Flag Transfer</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="10" class="empty-row">
+                                    <i class="fas fa-inbox"></i>
+                                    <p>No transfers found</p>
+                                    <span>Try changing your search or filter settings.</span>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ===== PAGINATION ===== -->
+            {% if transfers %}
+            <div class="pagination">
+                <button class="page-btn prev"><i class="fas fa-chevron-left"></i> Previous</button>
+                <button class="page-btn active">1</button>
+                <button class="page-btn">2</button>
+                <button class="page-btn">3</button>
+                <button class="page-btn">4</button>
+                <button class="page-btn">5</button>
+                <button class="page-btn next">Next <i class="fas fa-chevron-right"></i></button>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- ===== RECENT TRANSFERS ===== -->
+        <section class="recent-card">
+            <div class="recent-header">
+                <h3><i class="fas fa-clock"></i> Recent Transfers</h3>
+                <a href="#" class="view-all">View All Transfers</a>
+            </div>
+            <ul class="recent-list">
+                {% for transfer in recent_transfers %}
+                <li>
+                    <div class="recent-icon transfer">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <div class="recent-info">
+                        <span class="recent-name">{{ transfer.sender_name }}</span>
+                        <span class="recent-detail">→ {{ transfer.recipient_name }}</span>
+                        <span class="recent-id">{{ transfer.transaction_reference }}</span>
+                    </div>
+                    <div class="recent-amount negative">-₹{{ "%.2f"|format(transfer.amount) }}</div>
+                    <div class="recent-date">{{ transfer.transaction_date.strftime('%d %b %Y') }}</div>
+                    <span class="status-badge {{ transfer.status.lower() }}">{{ transfer.status }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        <!-- ===== FOOTER ===== -->
+        <footer class="footer">
+            <p>© 2026 SecureBank Admin Portal. All Rights Reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Security Policy</a>
+                <a href="#">Help Center</a>
+            </div>
+        </footer>
+    </main>
+</body>
+</html>

@@ -1,0 +1,1315 @@
+/* ==========================================================================
+   SECUREBANK CENTRAL DESIGN SYSTEM & THEME
+   Palette: Obsidian, Chrome & Crimson Theme
+   - Primary Crimson: #D41514
+   - Dark Crimson: #A80F0F
+   - Chrome Accent: #CDCBCA
+   - Main Background: #080808
+   - Secondary Background: #0A0A0A
+   - Card Background: #111111
+   - Input Background: #171717
+   - Primary Text: #FFFFFF
+   - Secondary Text: #A3A3A3
+   - Borders: #262626
+   - Hover Background: #2A2A2A
+   ========================================================================== */
+
+:root {
+    /* Required Exact Palette */
+    --obsidian: #080808;
+    --chrome: #CDCBCA;
+    --crimson: #D41514;
+    --primary-green: #D41514;
+    --dark-green: #A80F0F;
+    --neon-green: #CDCBCA;
+    --main-bg: #080808;
+    --secondary-bg: #0A0A0A;
+    --card-bg: #111111;
+    --input-bg: #171717;
+    --primary-text: #CDCBCA;
+    --secondary-text: #A9A7A5;
+    --border-color: #262626;
+    --border-hover: #CDCBCA;
+    --hover-bg: #2A2A2A;
+
+    /* Legacy mapping aliases to prevent any old style leaks */
+    --primary-blue: #D41514;
+    --dark-blue: #0A0A0A;
+    --light-blue: #2A2A2A;
+    --soft-blue: #171717;
+    --bg-white: #111111;
+    --bg-page: #080808;
+    --bg-surface: #0A0A0A;
+    --bg-surface-hover: #2A2A2A;
+    --bg-card: #111111;
+    --bg-input: #171717;
+    --text-color: #FFFFFF;
+    --text-black: #FFFFFF;
+    --text-dark: #FFFFFF;
+    --text-muted: #A3A3A3;
+    --text-light: #A3A3A3;
+    --text-placeholder: #737373;
+    --border-dark: #262626;
+    --border-black: #262626;
+    --border-green: #D41514;
+    --border-light: #262626;
+
+    /* Status Colors */
+    --status-success: #CDCBCA;
+    --status-success-bg: rgba(205, 203, 202, 0.18);
+    --status-error: #D41514;
+    --status-error-bg: rgba(212, 21, 20, 0.18);
+    --status-warning: #F59E0B;
+    --status-warning-bg: rgba(245, 158, 11, 0.18);
+    --status-info: #CDCBCA;
+    --status-info-bg: rgba(212, 21, 20, 0.18);
+
+    /* Geometry & Dimensions */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+    --radius-full: 9999px;
+
+    /* Shadows & Glows */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.65);
+    --shadow-hover: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(212, 21, 20, 0.2);
+    --shadow-glow: 0 0 25px rgba(205, 203, 202, 0.35);
+
+    --sidebar-width: 260px;
+    --topbar-height: 70px;
+    --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================================================
+   GLOBAL RESET & DARK BACKGROUNDS
+   ========================================================================== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    background-color: var(--main-bg) !important;
+    color: var(--primary-text) !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Headings: Crisp White */
+h1, h2, h3, h4, h5, h6,
+.title, .heading, strong, b,
+.topbar-left h1, .nav-left h1, .page-header h2,
+.welcome-section h2, .section-title, .hero-content h1 {
+    color: var(--primary-text) !important;
+    font-weight: 700;
+}
+
+/* Secondary & Muted Text: Neutral Gray */
+p, span.sub, .text-muted, .stat-sub, .action-card p,
+.welcome-section p, .balance-details, .summary-label,
+label, .label, small, .eyebrow, .section-kicker,
+.brand-sub, .quote, .sub-quote {
+    color: var(--secondary-text) !important;
+}
+
+a {
+    color: var(--neon-green);
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+a:hover {
+    color: var(--neon-green) !important;
+}
+
+p a, span a, .text-link, .inline-link {
+    color: var(--neon-green) !important;
+}
+
+p a:hover, span a:hover, .text-link:hover, .inline-link:hover {
+    color: var(--neon-green) !important;
+}
+
+/* ==========================================================================
+   SIDEBAR & NAVIGATION (Dark #0A0A0A with Chrome & Crimson Accents)
+   ========================================================================== */
+.sidebar,
+aside.sidebar {
+    width: var(--sidebar-width);
+    background: var(--secondary-bg) !important;
+    border-right: 1px solid var(--border-color) !important;
+    color: var(--primary-text) !important;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 16px 20px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 1000;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.7) !important;
+}
+
+.sidebar-brand,
+.brand-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--primary-text) !important;
+    margin-bottom: 28px;
+    padding: 0 10px;
+    letter-spacing: -0.02em;
+}
+
+.sidebar-brand i,
+.brand-container i {
+    color: var(--neon-green) !important;
+    font-size: 1.6rem;
+    filter: drop-shadow(0 0 8px rgba(205, 203, 202, 0.4));
+}
+
+.sidebar-brand small,
+.sidebar-brand .brand-sub {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--neon-green) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.sidebar-nav {
+    flex: 1;
+}
+
+.sidebar-nav ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sidebar-nav ul li a,
+.sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    color: var(--secondary-text) !important;
+    font-weight: 500;
+    font-size: 0.92rem;
+    transition: var(--transition);
+    border: 1px solid transparent !important;
+    background: transparent !important;
+}
+
+.sidebar-nav ul li a i,
+.sidebar-nav a i {
+    width: 20px;
+    font-size: 1.05rem;
+    color: var(--secondary-text) !important;
+    transition: var(--transition);
+}
+
+.sidebar-nav ul li a:hover,
+.sidebar-nav a:hover {
+    background-color: var(--hover-bg) !important;
+    color: var(--primary-text) !important;
+    border-color: rgba(212, 21, 20, 0.4) !important;
+}
+
+.sidebar-nav ul li a:hover i,
+.sidebar-nav a:hover i {
+    color: var(--neon-green) !important;
+}
+
+.sidebar-nav ul li.active a,
+.sidebar-nav a.active {
+    background-color: var(--hover-bg) !important;
+    color: var(--neon-green) !important;
+    font-weight: 600 !important;
+    border-color: var(--primary-green) !important;
+    box-shadow: 0 0 15px rgba(212, 21, 20, 0.25) !important;
+}
+
+.sidebar-nav ul li.active a i,
+.sidebar-nav a.active i {
+    color: var(--neon-green) !important;
+}
+
+.sidebar-footer {
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color) !important;
+    margin-top: 16px;
+}
+
+.sidebar-footer ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sidebar-footer a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    color: var(--secondary-text) !important;
+    font-size: 0.88rem;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.sidebar-footer a:hover {
+    background-color: var(--hover-bg) !important;
+    color: var(--neon-green) !important;
+}
+
+.sidebar-footer a:hover i {
+    color: var(--neon-green) !important;
+}
+
+/* ==========================================================================
+   TOPBAR & MAIN LAYOUT (Deep Black #050505 & Header #0A0A0A)
+   ========================================================================== */
+.main-content,
+.main-wrapper {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    min-height: 100vh;
+    padding: 24px 32px 48px;
+    background-color: var(--main-bg) !important;
+    width: calc(100% - var(--sidebar-width));
+}
+
+.topbar,
+.top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--secondary-bg) !important;
+    padding: 14px 28px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 24px;
+    border: 1px solid var(--border-color) !important;
+}
+
+.topbar-left h1,
+.nav-left h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--primary-text) !important;
+}
+
+.topbar-right,
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.search-wrap,
+.search-box {
+    display: flex;
+    align-items: center;
+    background: var(--input-bg) !important;
+    border-radius: var(--radius-full);
+    padding: 6px 16px;
+    border: 1px solid var(--border-color) !important;
+    transition: var(--transition);
+}
+
+.search-wrap:focus-within,
+.search-box:focus-within {
+    border-color: var(--primary-green) !important;
+    box-shadow: 0 0 0 2px rgba(212, 21, 20, 0.3) !important;
+}
+
+.search-wrap i,
+.search-box i {
+    color: var(--secondary-text) !important;
+    margin-right: 8px;
+    font-size: 0.9rem;
+}
+
+.search-wrap input,
+.search-box input {
+    border: none !important;
+    background: transparent !important;
+    padding: 6px 0;
+    font-size: 0.88rem;
+    outline: none;
+    color: var(--primary-text) !important;
+    width: 170px;
+}
+
+.icon-btn {
+    background: var(--input-bg) !important;
+    border: 1px solid var(--border-color) !important;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-full);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--secondary-text) !important;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+    position: relative;
+}
+
+.icon-btn:hover {
+    background: var(--hover-bg) !important;
+    color: var(--neon-green) !important;
+    border-color: var(--primary-green) !important;
+}
+
+.notif-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: var(--status-error);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--secondary-bg);
+}
+
+.user-profile,
+.admin-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    transition: var(--transition);
+    color: var(--primary-text) !important;
+}
+
+.user-profile:hover,
+.admin-profile:hover {
+    background: var(--hover-bg) !important;
+}
+
+.user-profile img,
+.avatar-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--neon-green) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    background: var(--hover-bg) !important;
+    color: var(--neon-green) !important;
+}
+
+.user-name,
+.admin-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--primary-text) !important;
+}
+
+/* ==========================================================================
+   PUBLIC NAVBAR & FOOTER (Home, Landing, Index)
+   ========================================================================== */
+.navbar {
+    background: rgba(10, 10, 10, 0.95) !important;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-color) !important;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.nav-links a {
+    color: var(--secondary-text) !important;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: var(--neon-green) !important;
+}
+
+footer,
+.footer {
+    background: var(--secondary-bg) !important;
+    border-top: 1px solid var(--border-color) !important;
+    color: var(--secondary-text) !important;
+    padding: 24px;
+}
+
+footer a,
+.footer a,
+.footer-links a {
+    color: var(--secondary-text) !important;
+}
+
+footer a:hover,
+.footer a:hover,
+.footer-links a:hover {
+    color: var(--neon-green) !important;
+}
+
+/* ==========================================================================
+   BUTTONS (Primary #D41514, Hover #A80F0F, Outline #111111 with Chrome/Crimson Accents)
+   ========================================================================== */
+.btn,
+button.btn,
+a.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: var(--transition);
+    border: 1px solid transparent;
+    text-decoration: none;
+    line-height: 1.4;
+}
+
+.btn,
+button.btn,
+a.btn,
+a[class*="btn"],
+.btn-primary,
+button.btn-primary,
+a.btn-primary,
+.btn-download,
+button.btn-download,
+a.btn-download,
+.btn-edit,
+a.btn-edit,
+.btn-edit-profile,
+a.btn-edit-profile,
+.btn-security,
+a.btn-security,
+.btn-support-primary,
+a.btn-support-primary,
+.btn-action,
+a.btn-action,
+.btn-submit,
+a.btn-submit,
+.btn-save,
+a.btn-save,
+.btn-success,
+a.btn-success,
+.btn-danger,
+button.btn-danger,
+a.btn-danger,
+.btn-register,
+button.btn-register,
+.quick-btn.active,
+.btn-primary-small,
+button[type="submit"]:not(.btn-outline):not(.btn-secondary):not(.button.outline),
+.settings-button-primary,
+.modal-btn-primary,
+.action-btn-primary {
+    color: #FFFFFF !important;
+}
+
+/* Ensure ALL icons inside any button/action link are also pure white */
+.btn i,
+button.btn i,
+a.btn i,
+a[class*="btn"] i,
+.btn-primary i,
+button.btn-primary i,
+a.btn-primary i,
+.btn-download i,
+button.btn-download i,
+a.btn-download i,
+.btn-edit i,
+a.btn-edit i,
+.btn-edit-profile i,
+a.btn-edit-profile i,
+.btn-security i,
+a.btn-security i,
+.btn-support-primary i,
+a.btn-support-primary i,
+.btn-action i,
+a.btn-action i,
+.btn-submit i,
+a.btn-submit i,
+.btn-save i,
+a.btn-save i,
+.btn-success i,
+a.btn-success i,
+.btn-danger i,
+button.btn-danger i,
+a.btn-danger i,
+.btn-register i,
+button.btn-register i,
+.quick-btn.active i,
+.btn-primary-small i,
+button[type="submit"] i,
+.settings-button-primary i,
+.modal-btn-primary i,
+.action-btn-primary i {
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+}
+
+/* Maintain pure white text and icons on hover, focus, and active states */
+.btn:hover,
+button.btn:hover,
+a.btn:hover,
+a[class*="btn"]:hover,
+.btn-primary:hover,
+button.btn-primary:hover,
+a.btn-primary:hover,
+.btn-download:hover,
+button.btn-download:hover,
+a.btn-download:hover,
+.btn-edit:hover,
+a.btn-edit:hover,
+.btn-edit-profile:hover,
+a.btn-edit-profile:hover,
+.btn-security:hover,
+a.btn-security:hover,
+.btn-support-primary:hover,
+a.btn-support-primary:hover,
+.btn-action:hover,
+a.btn-action:hover,
+.btn-submit:hover,
+a.btn-submit:hover,
+.btn-save:hover,
+a.btn-save:hover,
+.btn-success:hover,
+a.btn-success:hover,
+.btn-danger:hover,
+button.btn-danger:hover,
+a.btn-danger:hover,
+.btn-register:hover,
+button.btn-register:hover,
+.quick-btn.active:hover,
+.btn-primary-small:hover,
+button[type="submit"]:hover,
+.settings-button-primary:hover,
+.modal-btn-primary:hover,
+.action-btn-primary:hover,
+.btn:hover i,
+button.btn:hover i,
+a.btn:hover i,
+a[class*="btn"]:hover i,
+.btn-primary:hover i,
+button.btn-primary:hover i,
+a.btn-primary:hover i,
+.btn-download:hover i,
+button.btn-download:hover i,
+a.btn-download:hover i,
+.btn-edit:hover i,
+a.btn-edit:hover i,
+.btn-edit-profile:hover i,
+a.btn-edit-profile:hover i,
+.btn-security:hover i,
+a.btn-security:hover i,
+.btn-support-primary:hover i,
+a.btn-support-primary:hover i,
+.btn-action:hover i,
+a.btn-action:hover i,
+.btn-submit:hover i,
+a.btn-submit:hover i,
+.btn-save:hover i,
+a.btn-save:hover i,
+.btn-success:hover i,
+a.btn-success:hover i,
+.btn-danger:hover i,
+button.btn-danger:hover i,
+a.btn-danger:hover i,
+.btn-register:hover i,
+button.btn-register:hover i,
+.quick-btn.active:hover i,
+.btn-primary-small:hover i,
+button[type="submit"]:hover i,
+.settings-button-primary:hover i,
+.modal-btn-primary:hover i,
+.action-btn-primary:hover i {
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+}
+
+/* Explicit styling for .btn-download to match the exact pill in the user image */
+.btn-download,
+button.btn-download,
+a.btn-download {
+    background: var(--primary-green) !important;
+    color: #FFFFFF !important;
+    border-radius: 50px !important;
+    font-weight: 600 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    padding: 10px 22px !important;
+    text-decoration: none !important;
+    border: none !important;
+    box-shadow: 0 4px 14px rgba(212, 21, 20, 0.3) !important;
+    transition: var(--transition) !important;
+}
+
+.btn-download i,
+button.btn-download i,
+a.btn-download i {
+    color: #FFFFFF !important;
+    font-size: 0.95rem !important;
+}
+
+.btn-download:hover,
+button.btn-download:hover,
+a.btn-download:hover {
+    background: var(--dark-green) !important;
+    color: #FFFFFF !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(205, 203, 202, 0.45) !important;
+}
+
+.btn-download:hover i,
+button.btn-download:hover i,
+a.btn-download:hover i {
+    color: #FFFFFF !important;
+}
+
+.btn-primary,
+button.btn-primary,
+a.btn-primary,
+.btn-primary-small,
+button[type="submit"]:not(.btn-outline):not(.btn-danger):not(.btn-secondary):not(.button.outline) {
+    background: var(--primary-green) !important;
+    color: #FFFFFF !important;
+    border: 1px solid var(--primary-green) !important;
+    box-shadow: 0 4px 14px rgba(212, 21, 20, 0.3) !important;
+}
+
+.btn-primary:hover,
+button.btn-primary:hover,
+a.btn-primary:hover,
+.btn-primary-small:hover,
+button[type="submit"]:not(.btn-outline):not(.btn-danger):not(.btn-secondary):not(.button.outline):hover {
+    background: var(--dark-green) !important;
+    border-color: var(--neon-green) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(205, 203, 202, 0.45) !important;
+}
+
+.btn-outline,
+button.btn-outline,
+a.btn-outline,
+.btn-outline-small,
+.btn-secondary,
+.button.outline {
+    background: var(--card-bg) !important;
+    color: var(--primary-text) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.btn-outline:hover,
+button.btn-outline:hover,
+a.btn-outline:hover,
+.btn-outline-small:hover,
+.btn-secondary:hover,
+.button.outline:hover {
+    background: var(--hover-bg) !important;
+    color: var(--neon-green) !important;
+    border-color: var(--primary-green) !important;
+    box-shadow: 0 0 15px rgba(212, 21, 20, 0.25) !important;
+}
+
+.btn-danger,
+button.btn-danger {
+    background: var(--status-error) !important;
+    color: #FFFFFF !important;
+    border: 1px solid var(--status-error) !important;
+}
+
+.btn-danger:hover {
+    background: #DC2626 !important;
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.35) !important;
+}
+
+.btn-lg {
+    padding: 12px 28px;
+    font-size: 1rem;
+    border-radius: var(--radius-lg);
+}
+
+.btn-sm,
+.btn-primary-small,
+.btn-outline-small {
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    border-radius: var(--radius-sm);
+}
+
+/* ==========================================================================
+   CARDS & CONTAINERS (Card Background #111111 & Border #262626)
+   ========================================================================== */
+.card,
+.stat-card,
+.summary-card,
+.action-card,
+.table-card,
+.filter-card,
+.details-card,
+.chart-card,
+.support-card,
+.panel,
+.calculator-card,
+.statement-card,
+.recent-card,
+.type-card,
+.financial-card,
+.limit-card,
+.modal-content,
+.card-glass,
+.feature-card,
+.product-card,
+.summary-panel,
+.notifications-panel,
+.details-panel,
+.form-panel,
+.page-intro {
+    background: var(--card-bg) !important;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color) !important;
+    box-shadow: var(--shadow-card) !important;
+    padding: 24px;
+    color: var(--primary-text) !important;
+    transition: var(--transition);
+}
+
+.card:hover,
+.stat-card:hover,
+.summary-card:hover,
+.action-card:hover,
+.feature-card:hover,
+.product-card:hover {
+    border-color: var(--primary-green) !important;
+    box-shadow: var(--shadow-hover) !important;
+    transform: translateY(-2px);
+}
+
+/* Banking Main Balance Card */
+.balance-card,
+.main-balance-card {
+    background: linear-gradient(135deg, #0A0A0A 0%, #111111 50%, #2A2A2A 100%) !important;
+    color: #FFFFFF !important;
+    padding: 28px 32px;
+    border-radius: var(--radius-xl);
+    margin-bottom: 24px;
+    box-shadow: 0 12px 35px rgba(212, 21, 20, 0.25) !important;
+    border: 1px solid var(--primary-green) !important;
+}
+
+.balance-card .balance-amount,
+.stat-number,
+.stat-value,
+.summary-value,
+.type-number,
+.fin-number {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #FFFFFF !important;
+    margin: 10px 0 16px;
+}
+
+.balance-card .balance-label {
+    color: var(--neon-green) !important;
+    font-weight: 600;
+}
+
+.balance-card .balance-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    color: var(--secondary-text) !important;
+    font-size: 0.9rem;
+}
+
+.balance-card .status-badge {
+    background: rgba(205, 203, 202, 0.2) !important;
+    color: var(--neon-green) !important;
+    border: 1px solid var(--neon-green) !important;
+}
+
+/* Stat & Feature Icons */
+.stat-icon,
+.icon-circle,
+.action-card i:first-child {
+    background: var(--hover-bg) !important;
+    color: var(--neon-green) !important;
+    border: 1px solid rgba(212, 21, 20, 0.4) !important;
+    border-radius: var(--radius-lg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stat-icon.green, .stat-icon.blue {
+    background: var(--hover-bg) !important;
+    color: var(--neon-green) !important;
+}
+.stat-icon.amber {
+    background: var(--status-warning-bg) !important;
+    color: var(--status-warning) !important;
+}
+.stat-icon.red {
+    background: var(--status-error-bg) !important;
+    color: var(--status-error) !important;
+}
+
+/* ==========================================================================
+   TABLES (Card #111111 Background, Borders #262626, Clean Contrast)
+   ========================================================================== */
+.table-responsive {
+    overflow-x: auto;
+    width: 100%;
+}
+
+table,
+.admin-table,
+.banking-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--primary-text) !important;
+    font-size: 0.9rem;
+    background: transparent !important;
+}
+
+table th,
+.admin-table th {
+    background: var(--secondary-bg) !important;
+    color: var(--secondary-text) !important;
+    font-weight: 700;
+    text-align: left;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-color) !important;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+table td,
+.admin-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-color) !important;
+    color: var(--primary-text) !important;
+    vertical-align: middle;
+    background: transparent !important;
+}
+
+table tbody tr:hover,
+.admin-table tbody tr:hover {
+    background-color: var(--input-bg) !important;
+}
+
+/* Action Icons in Tables */
+.action-icons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.action-icons a,
+.action-icons button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    color: var(--secondary-text) !important;
+    background: var(--input-bg) !important;
+    border: 1px solid var(--border-color) !important;
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.action-icons a:hover,
+.action-icons button:hover {
+    color: var(--neon-green) !important;
+    border-color: var(--primary-green) !important;
+    background: var(--hover-bg) !important;
+}
+
+.action-icons a[title*="Delete"]:hover,
+.action-icons button.delete-btn:hover {
+    color: var(--status-error) !important;
+    border-color: var(--status-error) !important;
+    background: var(--status-error-bg) !important;
+}
+
+/* ==========================================================================
+   FORMS & INPUT FIELDS (Input #171717, Borders #262626, Focus Crimson #D41514)
+   ========================================================================== */
+.form-group,
+.form-row,
+.filter-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--secondary-text) !important;
+    margin-bottom: 6px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="tel"],
+input[type="date"],
+input[type="search"],
+select,
+textarea {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--input-bg) !important;
+    color: var(--primary-text) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: var(--radius-md);
+    font-size: 0.92rem;
+    font-family: inherit;
+    transition: var(--transition);
+    outline: none !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary-green) !important;
+    box-shadow: 0 0 0 2px rgba(205, 203, 202, 0.3) !important;
+    background: #1c1c1c !important;
+}
+
+select option {
+    background: var(--card-bg) !important;
+    color: var(--primary-text) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #737373 !important;
+}
+
+/* Shared icon-field spacing.
+   This late central rule restores reserved space for left input icons and,
+   for password fields, the right password-toggle button. It intentionally
+   follows the generic input rules so page styles cannot collapse the padding. */
+.input-group input,
+.input-group textarea {
+    padding-left: 44px !important;
+}
+
+.input-group input:not([type="password"]) {
+    padding-right: 14px !important;
+}
+
+.input-group input[type="password"] {
+    padding-right: 44px !important;
+}
+
+.input-group select {
+    padding-left: 44px !important;
+    padding-right: 36px !important;
+}
+
+/* ==========================================================================
+   BADGES & STATUS TAGS (Chrome & High-Visibility Highlights)
+   ========================================================================== */
+.badge,
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.badge-success,
+.status-active,
+.status-completed {
+    background: rgba(212, 21, 20, 0.2) !important;
+    color: var(--neon-green) !important;
+    border: 1px solid var(--primary-green) !important;
+}
+
+.badge-warning,
+.status-pending {
+    background: rgba(245, 158, 11, 0.2) !important;
+    color: #FBBF24 !important;
+    border: 1px solid #D97706 !important;
+}
+
+.badge-danger,
+.status-blocked,
+.status-failed,
+.status-rejected {
+    background: rgba(239, 68, 68, 0.2) !important;
+    color: #F87171 !important;
+    border: 1px solid #DC2626 !important;
+}
+
+.badge-neutral,
+.status-inactive {
+    background: var(--input-bg) !important;
+    color: var(--secondary-text) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+/* Flash Alerts */
+.alert,
+.flash {
+    padding: 14px 18px;
+    border-radius: var(--radius-md);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.92rem;
+    font-weight: 500;
+}
+
+.alert-success,
+.flash.success {
+    background: rgba(212, 21, 20, 0.2) !important;
+    color: var(--neon-green) !important;
+    border: 1px solid var(--primary-green) !important;
+}
+
+.alert-danger,
+.flash.danger,
+.flash.error {
+    background: rgba(239, 68, 68, 0.2) !important;
+    color: #F87171 !important;
+    border: 1px solid #DC2626 !important;
+}
+
+.alert-warning,
+.flash.warning {
+    background: rgba(245, 158, 11, 0.2) !important;
+    color: #FBBF24 !important;
+    border: 1px solid #D97706 !important;
+}
+
+.alert-info,
+.flash.info {
+    background: rgba(212, 21, 20, 0.18) !important;
+    color: #CDCBCA !important;
+    border: 1px solid #D41514 !important;
+}
+
+/* ==========================================================================
+   MODALS & OVERLAYS
+   ========================================================================== */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.85) !important;
+    backdrop-filter: blur(8px) !important;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 20px;
+}
+
+.modal-overlay.active,
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--card-bg) !important;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color) !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(212, 21, 20, 0.2) !important;
+    max-width: 580px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+    color: var(--primary-text) !important;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color) !important;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    color: var(--secondary-text) !important;
+    cursor: pointer;
+}
+
+.modal-close:hover {
+    color: var(--neon-green) !important;
+}
+
+/* ==========================================================================
+   AUTH PAGES (Login & Registration Centered Cards)
+   ========================================================================== */
+.auth-container,
+.login-container,
+.register-container {
+    background: var(--card-bg) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: var(--radius-xl);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), 0 0 25px rgba(212, 21, 20, 0.15) !important;
+    color: var(--primary-text) !important;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (Desktop, Laptop, Tablet, Mobile)
+   ========================================================================== */
+.mobile-nav-toggle {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    color: var(--primary-text);
+    cursor: pointer;
+    margin-right: 12px;
+}
+
+@media (max-width: 1024px) {
+    :root {
+        --sidebar-width: 230px;
+    }
+    .main-content,
+    .main-wrapper {
+        padding: 20px 20px 40px;
+    }
+}
+
+@media (max-width: 768px) {
+    .mobile-nav-toggle {
+        display: inline-flex;
+    }
+
+    .sidebar,
+    aside.sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease-in-out;
+        box-shadow: 4px 0 30px rgba(0, 0, 0, 0.9) !important;
+    }
+
+    .sidebar.open,
+    aside.sidebar.open {
+        transform: translateX(0);
+    }
+
+    .main-content,
+    .main-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
+        padding: 16px 14px 36px !important;
+    }
+
+    .topbar,
+    .top-nav {
+        padding: 12px 16px;
+    }
+
+    .search-wrap {
+        display: none;
+    }
+
+    .balance-card .balance-amount {
+        font-size: 1.8rem;
+    }
+}
+
+/* Accessible text accents: crimson is reserved for surfaces, borders, and
+   large brand marks; small copy remains Chrome/white on dark backgrounds. */
+a,
+.forgot-link,
+.register-link a,
+.nav-brand,
+.brand-name,
+.form-logo,
+.float-card .value,
+.dash-item strong,
+.step-num,
+.quote-card span,
+.footer-brand i,
+.footer-contact i,
+.customer-quote span,
+.feature-icon,
+.security-text ul li i {
+    color: #CDCBCA !important;
+}
+
+a:hover,
+.nav-links a:hover,
+.nav-links a.active,
+.forgot-link:hover,
+.register-link a:hover,
+.btn-outline,
+.btn-outline-small,
+.btn-secondary,
+.button.outline {
+    color: #FFFFFF !important;
+}
+
+.btn-outline,
+.btn-outline-small,
+.btn-secondary,
+.button.outline {
+    border-color: #CDCBCA !important;
+}
+
+.nav-brand .brand-icon,
+.form-logo i,
+.visual-logo i,
+.brand-icon {
+    color: #D41514 !important;
+}

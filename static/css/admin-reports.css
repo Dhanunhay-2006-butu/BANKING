@@ -1,0 +1,32 @@
+@import url('theme.css');
+
+:root {
+	--primary-green: #D41514;
+	--dark-green: #A80F0F;
+	--light-green: #2A2A2A;
+	--soft-blue: #2A2A2A;
+	--white: #FFFFFF;
+	--text-color: #FFFFFF;
+	--border-color: #262626;
+	--success-green: #CDCBCA;
+	--error-red: #D9363E;
+	--shadow: 0 4px 20px rgba(212, 21, 20, 0.08);
+	--shadow-hover: 0 8px 30px rgba(212, 21, 20, 0.15);
+	--radius: 20px;
+	--radius-sm: 12px;
+	--transition: 0.3s ease;
+	--sidebar-width: 250px;
+}
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	min-height: 100vh;
+	color: var(--text-color);
+	background: #F6F9FF;
+	font-family: Arial, sans-serif;
+}

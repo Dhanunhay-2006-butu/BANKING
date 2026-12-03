@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Admin Loan Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body data-theme="{{ current_theme }}">
+    <!-- ===== ADMIN SIDEBAR ===== -->
+    <aside class="sidebar" aria-label="Admin Navigation">
+        <div class="sidebar-brand">
+            <i class="fas fa-university"></i>
+            <div>
+                <span>SecureBank</span>
+                <small>Admin Panel</small>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('admin_customers') }}"><i class="fas fa-users"></i> Customers</a></li>
+                <li><a href="{{ url_for('admin_accounts') }}"><i class="fas fa-wallet"></i> Accounts</a></li>
+                <li><a href="{{ url_for('admin_transactions') }}"><i class="fas fa-receipt"></i> Transactions</a></li>
+                <li><a href="{{ url_for('admin_deposits') }}"><i class="fas fa-arrow-down"></i> Deposits</a></li>
+                <li><a href="{{ url_for('admin_withdrawals') }}"><i class="fas fa-arrow-up"></i> Withdrawals</a></li>
+                <li><a href="{{ url_for('admin_transfers') }}"><i class="fas fa-exchange-alt"></i> Transfers</a></li>
+                <li class="active"><a href="{{ url_for('admin_loans') }}"><i class="fas fa-hand-holding-usd"></i> Loans</a></li>
+                <li><a href="{{ url_for('admin_cards') }}"><i class="fas fa-credit-card"></i> Cards</a></li>
+                <li><a href="{{ url_for('admin_support') }}"><i class="fas fa-life-ring"></i> Support</a></li>
+                <li><a href="{{ url_for('admin_reports') }}"><i class="fas fa-chart-bar"></i> Reports</a></li>
+                <li><a href="{{ url_for('admin_notifications') }}"><i class="fas fa-bell"></i> Notifications</a></li>
+                <li><a href="{{ url_for('admin_settings') }}"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <ul>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1>Loan Applications &amp; Underwriting</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="admin-profile">
+                    <div class="avatar-circle" style="background: var(--primary-green); color:#fff;">A</div>
+                    <span>Administrator</span>
+                </div>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <i class="fas fa-info-circle"></i> {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- STATS -->
+        <section class="summary-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-bottom: 24px;">
+            <div class="stat-card">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Total Applications</span>
+                <strong style="font-size: 1.8rem; color: var(--text-black);">{{ loans|length }}</strong>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">All submissions</span>
+            </div>
+            <div class="stat-card">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Pending Review</span>
+                <strong style="font-size: 1.8rem; color: var(--status-warning);">{{ pending_loans }}</strong>
+                <span style="font-size: 0.8rem; color: var(--status-warning);"><i class="fas fa-hourglass-half"></i> Needs decision</span>
+            </div>
+            <div class="stat-card">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Approved Loans</span>
+                <strong style="font-size: 1.8rem; color: var(--primary-green);">{{ approved_loans }}</strong>
+                <span style="font-size: 0.8rem; color: var(--primary-green);"><i class="fas fa-check-circle"></i> Decision recorded; not disbursed</span>
+            </div>
+            <div class="stat-card">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Approved Application Value</span>
+                <strong style="font-size: 1.8rem; color: var(--text-black);">₹{{ '{:,.2f}'.format(total_loan_value) }}</strong>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">Approval does not disburse funds</span>
+            </div>
+        </section>
+
+        <!-- TABLE -->
+        <section class="table-card">
+            <h3 style="margin-bottom: 18px;"><i class="fas fa-file-contract"></i> All Customer Loan Applications</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ref ID</th>
+                            <th>Customer</th>
+                            <th>Product</th>
+                            <th>Amount</th>
+                            <th>Tenure</th>
+                            <th>Monthly EMI</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for loan in loans %}
+                        <tr>
+                            <td><strong>{{ loan.loan_reference }}</strong></td>
+                            <td>
+                                <div><strong>{{ loan.customer_name }}</strong></div>
+                                <small style="color: var(--text-muted);">{{ loan.customer_email }}</small>
+                            </td>
+                            <td>{{ loan.loan_type }}</td>
+                            <td><strong>₹{{ '{:,.2f}'.format(loan.amount) }}</strong></td>
+                            <td>{{ loan.tenure_months }} Mo</td>
+                            <td>₹{{ '{:,.2f}'.format(loan.monthly_installment) }}</td>
+                            <td>
+                                <span class="badge {% if loan.status == 'Approved' %}badge-success{% elif loan.status == 'Pending' %}badge-warning{% else %}badge-danger{% endif %}">
+                                    {{ loan.status }}
+                                </span>
+                            </td>
+                            <td>{{ loan.created_at.strftime('%d %b %Y') }}</td>
+                            <td>
+                                {% if loan.status == 'Pending' %}
+                                <div style="display: flex; gap: 6px;">
+                                    <form method="POST" action="{{ url_for('admin_loans') }}" style="display: inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <input type="hidden" name="loan_id" value="{{ loan.id }}">
+                                        <input type="hidden" name="action" value="approve">
+                                        <label class="sr-only" for="approve-reason-{{ loan.id }}">Approval reason</label>
+                                        <input id="approve-reason-{{ loan.id }}" name="remarks" type="text" maxlength="255" required placeholder="Decision reason">
+                                        <button type="submit" class="btn btn-sm btn-primary" title="Approve loan" onclick="return confirm('Approve this loan application? This will not disburse funds.');">
+                                            <i class="fas fa-check"></i> Approve
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('admin_loans') }}" style="display: inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <input type="hidden" name="loan_id" value="{{ loan.id }}">
+                                        <input type="hidden" name="action" value="reject">
+                                        <label class="sr-only" for="reject-reason-{{ loan.id }}">Rejection reason</label>
+                                        <input id="reject-reason-{{ loan.id }}" name="remarks" type="text" maxlength="255" required placeholder="Decision reason">
+                                        <button type="submit" class="btn btn-sm btn-danger" title="Reject" onclick="return confirm('Reject this loan application?');">
+                                            <i class="fas fa-times"></i> Reject
+                                        </button>
+                                    </form>
+                                </div>
+                                {% else %}
+                                <span style="font-size: 0.8rem; color: var(--text-light);"><i class="fas fa-lock"></i> Processed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" style="text-align: center; padding: 32px; color: var(--text-muted);">
+                                No loan applications found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script defer src="{{ url_for('static', filename='js/global-loader.js') }}"></script>
+</body>
+</html>

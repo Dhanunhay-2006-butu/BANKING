@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Transfer</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- separate CSS: transfer.css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/Transfer Money.css') }}">
+</head>
+<body>
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" aria-label="Main navigation">
+        <div class="sidebar-brand">
+            <i class="fas fa-shield-alt"></i>
+            <span>SecureBank</span>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('account') }}"><i class="fas fa-user-circle"></i> My Account</a></li>
+                {% if user.is_admin %}<li><a href="{{ url_for('deposit') }}"><i class="fas fa-arrow-down"></i> Deposit</a></li>{% endif %}
+                <li><a href="{{ url_for('withdraw') }}"><i class="fas fa-arrow-up"></i> Withdraw</a></li>
+                <li class="active"><a href="{{ url_for('transfer') }}"><i class="fas fa-exchange-alt"></i> Transfer Money</a></li>
+                <li><a href="{{ url_for('transactions') }}"><i class="fas fa-receipt"></i> Transactions</a></li>
+                <li><a href="{{ url_for('profile') }}"><i class="fas fa-id-badge"></i> Profile</a></li>
+                <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <ul>
+                <li><a href="#"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+        <!-- TOP NAVBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1>Transfer Money</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                <button class="icon-btn" aria-label="Notifications"><i class="fas fa-bell"></i></button>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name={{ user.full_name|urlencode }}&background=0F5BFF&color=fff&size=40" alt="{{ user.full_name }}">
+                    <span class="user-name">{{ user.full_name }}</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE HEADER -->
+        <section class="page-header">
+            <div>
+                <h2>Transfer Money</h2>
+                <p>Send money securely to another bank account.</p>
+            </div>
+            <div class="header-summary">
+                <div class="hs-item">
+                    <span class="hs-label">Available Balance</span>
+                    <span class="hs-value">₹{{ '{:,.2f}'.format(user.balance) }}</span>
+                </div>
+                <div class="hs-item">
+                    <span class="hs-label">From Account</span>
+                    <span class="hs-value">{{ account.account_type }} • ****{{ user.account_number[-4:] }}</span>
+                </div>
+                <div class="hs-item">
+                    <span class="hs-label">Max Transfer</span>
+                    <span class="hs-value" style="color: #D9363E; font-weight: 700;">₹{{ '{:,.2f}'.format(MAX_TRANSFER_LIMIT) }}</span>
+                </div>
+                <div class="hs-item">
+                    <span class="hs-label">Status</span>
+                    <span class="hs-value {{ 'active' if user.is_active else 'inactive' }}"><i class="fas fa-circle"></i> {{ 'Active' if user.is_active else 'Inactive' }}</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== TRANSFER GRID ===== -->
+        <div class="transfer-grid" data-max-limit="{{ MAX_TRANSFER_LIMIT | default(100000) }}">
+            <!-- MAIN TRANSFER FORM -->
+            <form class="transfer-form-card" action="{{ url_for('transfer') }}" method="POST">
+                <h3><i class="fas fa-paper-plane"></i> Send Money</h3>
+
+                <!-- ✅ NEW: Transfer Limit Banner -->
+                <div class="limit-banner" style="background: #FFF3E0; border: 2px solid #FF9800; border-radius: 12px; padding: 12px 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
+                    <i class="fas fa-info-circle" style="color: #FF9800; font-size: 1.4rem;"></i>
+                    <div>
+                        <strong style="color: #E65100;">Transfer Limit: ₹{{ '{:,.2f}'.format(MAX_TRANSFER_LIMIT) }}</strong>
+                        <span style="color: #5a6a8a; font-size: 0.85rem; display: block;">Maximum amount you can transfer in a single transaction</span>
+                    </div>
+                </div>
+
+                <!-- Visual Transfer Flow -->
+                <div class="transfer-flow">
+                    <div class="flow-step">
+                        <i class="fas fa-university"></i>
+                        <span>Your Account</span>
+                    </div>
+                    <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
+                    <div class="flow-step">
+                        <i class="fas fa-rupee-sign"></i>
+                        <span>Transfer Amount</span>
+                    </div>
+                    <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
+                    <div class="flow-step">
+                        <i class="fas fa-user"></i>
+                        <span>Recipient Account</span>
+                    </div>
+                </div>
+
+                <div class="limit-banner" style="background: #EAF2FF; border: 1px solid #0F5BFF; border-radius: 12px; padding: 12px 16px; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; color: #083B8A;">
+                    <i class="fas fa-shield-alt" style="color: #0F5BFF;"></i>
+                    <strong>Internal transfer only:</strong>
+                    <span>Money can be transferred only between SecureBank accounts.</span>
+                </div>
+
+                <!-- Source Account -->
+                <div class="source-section">
+                    <p class="section-title"><i class="fas fa-university"></i> From Account</p>
+                    <div class="source-details">
+                        <div class="source-info">
+                            <span class="source-label">{{ account.account_type }}</span>
+                            <span class="source-number">Account Number: {{ account.account_number }}</span>
+                            <span class="source-balance">Available Balance: ₹{{ '{:,.2f}'.format(user.balance) }}</span>
+                        </div>
+                        <div class="source-select">
+                            <select>
+                                <option>{{ account.account_type }} • ****{{ user.account_number[-4:] }}</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recipient Details -->
+                <div class="recipient-section">
+                    <p class="section-title"><i class="fas fa-user-plus"></i> Recipient Details</p>
+                    <div class="recipient-grid">
+                        <div class="form-group">
+                            <label for="recipient-account">Recipient Account Number</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-credit-card"></i>
+                                <input type="text" id="recipient-account" name="recipient-account" placeholder="Enter recipient SecureBank account number" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="recipient-name">Recipient Name</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="recipient-name" name="recipient-name" placeholder="Enter exact recipient name" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transfer Amount -->
+                <div class="amount-section">
+                    <p class="section-title"><i class="fas fa-rupee-sign"></i> Transfer Amount</p>
+                    <div class="input-currency">
+                        <span class="currency-symbol">₹</span>
+                        <input type="number" id="transfer-amount" name="transfer-amount" 
+                               value="" min="1" max="{{ MAX_TRANSFER_LIMIT }}" 
+                               step="100" placeholder="0.00" required>
+                    </div>
+                    <!-- ✅ NEW: Amount validation message -->
+                    <div id="amount-warning" style="display: none; color: #D9363E; font-size: 0.85rem; margin-bottom: 10px;">
+                        <i class="fas fa-exclamation-circle"></i> Amount exceeds maximum transfer limit of ₹{{ '{:,.2f}'.format(MAX_TRANSFER_LIMIT) }}
+                    </div>
+                    <div class="quick-amounts">
+                        <button type="button" class="quick-btn" data-amount="500">₹500</button>
+                        <button type="button" class="quick-btn" data-amount="1000">₹1,000</button>
+                        <button type="button" class="quick-btn" data-amount="2000">₹2,000</button>
+                        <button type="button" class="quick-btn" data-amount="5000">₹5,000</button>
+                        <button type="button" class="quick-btn" data-amount="10000">₹10,000</button>
+                        <button type="button" class="quick-btn" data-amount="{{ MAX_TRANSFER_LIMIT }}" style="border-color: #FF9800; color: #E65100;">
+                            ₹{{ '{:,.0f}'.format(MAX_TRANSFER_LIMIT) }} (Max)
+                        </button>
+                    </div>
+                    <div class="balance-hint">
+                        <i class="fas fa-wallet"></i>
+                        Available Balance: ₹{{ '{:,.2f}'.format(user.balance) }}
+                        <span style="margin-left: 16px; color: #8a9abb;">
+                            <i class="fas fa-arrow-up"></i> Max: ₹{{ '{:,.2f}'.format(MAX_TRANSFER_LIMIT) }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Transfer Type -->
+                <div class="type-section">
+                    <p class="section-title"><i class="fas fa-exchange-alt"></i> Transfer Type</p>
+                    <div class="type-grid">
+                        <label class="type-card" style="border-color: #0F5BFF; background: #EAF2FF;">
+                            <input type="radio" name="transfer-type" value="Money Transfer" checked>
+                            <i class="fas fa-university"></i>
+                            <span class="type-name">Money Transfer</span>
+                            <small>Secure transfer within this bank</small>
+                        </label>
+                    </div>
+                </div>
+                <input type="hidden" name="transfer-type" value="Money Transfer">
+
+                <!-- Description -->
+                <div class="desc-group">
+                    <label for="transfer-desc">Transaction Description <span>(optional)</span></label>
+                    <input type="text" id="transfer-desc" name="transfer-desc" placeholder="Enter a note for this internal transfer">
+                </div>
+
+                <!-- Transfer Summary -->
+                <div class="summary-box">
+                    <h4><i class="fas fa-receipt"></i> Transfer Summary</h4>
+                    <div class="summary-row">
+                        <span>From Account</span>
+                        <span>****{{ user.account_number[-4:] }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Recipient</span>
+                        <span id="recipient-summary">Not selected</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Transfer Amount</span>
+                        <span class="highlight" id="transfer-amount-summary">₹0</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Transfer Type</span>
+                        <span id="transfer-type-summary">IMPS</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Maximum Limit</span>
+                        <span style="color: #D9363E; font-weight: 600;">₹{{ '{:,.2f}'.format(MAX_TRANSFER_LIMIT) }}</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total Amount</span>
+                        <span class="new-balance" id="total-amount-summary">₹0</span>
+                    </div>
+                </div>
+
+                <!-- Security Verification -->
+                <div class="security-box">
+                    <i class="fas fa-shield-alt shield-icon"></i>
+                    <div>
+                        <strong><i class="fas fa-lock"></i> Secure Transfer</strong>
+                        <p>Your transfer request is protected using secure banking controls.</p>
+                    </div>
+                    <span class="secure-badge"><i class="fas fa-check-circle"></i> Account Protected</span>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button type="submit" class="btn-primary" id="transfer-btn">Transfer Money</button>
+                    <button type="reset" class="btn-secondary">Cancel</button>
+                </div>
+
+                <!-- Important Info -->
+                <div class="info-note">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Maximum transfer limit is <strong>₹{{ '{:,.2f}'.format(MAX_TRANSFER_LIMIT) }}</strong> per transaction.</span>
+                </div>
+            </form>
+
+            <!-- ===== SIDEBAR CONTENT ===== -->
+            <aside class="sidebar-content">
+                <!-- Recent Transfers -->
+                <div class="recent-card">
+                    <div class="recent-header">
+                        <h3><i class="fas fa-clock"></i> Recent Transfers</h3>
+                        <a href="{{ url_for('transactions') }}" class="view-all">View All</a>
+                    </div>
+                    <ul class="recent-list">
+                        {% for transaction in recent_transfers %}
+                        <li>
+                            <div class="recipient-avatar small">{{ transaction.recipient_name[:2]|upper }}</div>
+                            <div class="tx-info">
+                                <span class="tx-name">{{ transaction.recipient_name or transaction.description }}</span>
+                                <span class="tx-date">{{ transaction.created_at.strftime('%d %b %Y') }}</span>
+                            </div>
+                            <span class="tx-amount negative">-₹{{ '{:,.2f}'.format(transaction.amount) }}</span>
+                            <span class="tx-status {{ transaction.status|lower }}">{{ transaction.status }}</span>
+                        </li>
+                        {% else %}
+                        <li>
+                            <div class="tx-info">
+                                <span class="tx-name">No recent transfers</span>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Transfer Limits -->
+                <div class="limit-card">
+                    <h4><i class="fas fa-chart-bar"></i> Transfer Limits</h4>
+                    <div class="limit-item">
+                        <span class="limit-label">Max Per Transaction</span>
+                        <span class="limit-value" style="color: #D9363E; font-weight: 700;">₹{{ '{:,.2f}'.format(MAX_TRANSFER_LIMIT) }}</span>
+                    </div>
+                    <div class="limit-item">
+                        <span class="limit-label">Available Balance</span>
+                        <span class="limit-value">₹{{ '{:,.2f}'.format(user.balance) }}</span>
+                    </div>
+                    <div class="limit-item">
+                        <span class="limit-label">Max Transferable</span>
+                        <span class="limit-value highlight">₹{{ '{:,.2f}'.format([user.balance, MAX_TRANSFER_LIMIT]|min) }}</span>
+                    </div>
+                </div>
+
+                <!-- Support Card -->
+                <div class="support-card">
+                    <h4><i class="fas fa-life-ring"></i> Need Help?</h4>
+                    <p>Our support team is available to help you with your transfer.</p>
+                    <div class="support-buttons">
+                        <a href="#" class="btn-support-primary">Contact Support</a>
+                        <a href="#" class="btn-support-secondary">Help Center</a>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <footer class="footer">
+            <p>© 2026 SecureBank. All Rights Reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms & Conditions</a>
+                <a href="#">Help Center</a>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ===== JAVASCRIPT FOR VALIDATION ===== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const MAX_LIMIT = parseFloat(document.querySelector('.transfer-grid').getAttribute('data-max-limit')) || 100000;
+            const amountInput = document.getElementById('transfer-amount');
+            const amountWarning = document.getElementById('amount-warning');
+            const transferBtn = document.getElementById('transfer-btn');
+            const summaryAmount = document.getElementById('transfer-amount-summary');
+            const totalSummary = document.getElementById('total-amount-summary');
+
+            // Real-time amount validation
+            amountInput.addEventListener('input', function() {
+                const value = parseFloat(this.value) || 0;
+                
+                // Update summary
+                summaryAmount.textContent = '₹' + value.toLocaleString('en-IN');
+                totalSummary.textContent = '₹' + value.toLocaleString('en-IN');
+                
+                // Check limit
+                if (value > MAX_LIMIT) {
+                    amountWarning.style.display = 'block';
+                    this.style.borderColor = '#D9363E';
+                    transferBtn.disabled = true;
+                    transferBtn.style.opacity = '0.5';
+                    transferBtn.style.cursor = 'not-allowed';
+                } else {
+                    amountWarning.style.display = 'none';
+                    this.style.borderColor = '';
+                    transferBtn.disabled = false;
+                    transferBtn.style.opacity = '1';
+                    transferBtn.style.cursor = 'pointer';
+                }
+            });
+
+            // Quick amount buttons
+            document.querySelectorAll('.quick-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const amount = parseFloat(this.dataset.amount);
+                    amountInput.value = amount;
+                    amountInput.dispatchEvent(new Event('input'));
+                    
+                    // Highlight active button
+                    document.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Recipient name preview
+            document.getElementById('recipient-name').addEventListener('input', function() {
+                document.getElementById('recipient-summary').textContent = this.value || 'Not selected';
+            });
+
+            // Transfer type preview
+            document.querySelectorAll('input[name="transfer-type"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    document.getElementById('transfer-type-summary').textContent = this.value;
+                });
+            });
+
+            // Form submit validation
+            document.querySelector('.transfer-form-card').addEventListener('submit', function(e) {
+                const amount = parseFloat(amountInput.value) || 0;
+                const recipientAccount = document.getElementById('recipient-account');
+                const recipientName = document.getElementById('recipient-name');
+                
+                if (amount > MAX_LIMIT) {
+                    e.preventDefault();
+                    alert(`Maximum transfer limit is ₹${MAX_LIMIT.toLocaleString('en-IN')}. Please enter a smaller amount.`);
+                    return false;
+                }
+
+                if (!recipientAccount.value.trim()) {
+                    e.preventDefault();
+                    alert('Please enter a valid account number from this bank.');
+                    return false;
+                }
+
+                if (!recipientName.value.trim()) {
+                    e.preventDefault();
+                    alert('Please enter the recipient name exactly as in this bank account.');
+                    return false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

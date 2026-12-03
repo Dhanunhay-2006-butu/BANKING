@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Customer Management</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- CSS: Customer Management Prompt.css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/Customer Management Prompt.css') }}">
+</head>
+<body>
+    <!-- ===== ADMIN SIDEBAR ===== -->
+    <aside class="sidebar" aria-label="Admin Navigation">
+        <div class="sidebar-brand">
+            <i class="fas fa-university"></i>
+            <span>SecureBank</span>
+            <small>Admin Panel</small>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li class="active"><a href="{{ url_for('admin_customers') }}"><i class="fas fa-users"></i> Customers</a></li>
+                <li><a href="{{ url_for('admin_accounts') }}"><i class="fas fa-wallet"></i> Accounts</a></li>
+                <li><a href="{{ url_for('admin_transactions') }}"><i class="fas fa-exchange-alt"></i> Transactions</a></li>
+                <li><a href="{{ url_for('deposit') }}"><i class="fas fa-arrow-down"></i> Deposits</a></li>
+                <li><a href="{{ url_for('admin_withdrawals') }}"><i class="fas fa-arrow-up"></i> Withdrawals</a></li>
+                <li><a href="{{ url_for('admin_transfers') }}"><i class="fas fa-random"></i> Transfers</a></li>
+                <li><a href="{{ url_for('admin_reports') }}"><i class="fas fa-chart-bar"></i> Reports</a></li>
+                <li><a href="{{ url_for('admin_notifications') }}"><i class="fas fa-bell"></i> Notifications</a></li>
+                <li><a href="{{ url_for('admin_settings') }}"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="#"><i class="fas fa-question-circle"></i> Help & Support</a>
+            <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN WRAPPER ===== -->
+    <div class="main-wrapper">
+        <!-- ===== TOP NAVBAR ===== -->
+        <header class="top-nav">
+            <div class="nav-left">
+                <h1>Customer Management</h1>
+            </div>
+            <div class="nav-right">
+                <a href="#" class="icon-btn"><i class="fas fa-search"></i></a>
+                <a href="#" class="icon-btn"><i class="fas fa-bell"></i><span class="notif-badge">3</span></a>
+                <div class="admin-profile">
+                    <div class="avatar-circle" style="background:#0F5BFF; color:#fff;">A</div>
+                    <span>Administrator</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===== PAGE HEADER ===== -->
+        <div class="page-header">
+            <div>
+                <h2>Customer Management</h2>
+                <p>View, search, and manage all registered bank customers.</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn-primary"><i class="fas fa-user-plus"></i> Add Customer</button>
+                <button class="btn-outline"><i class="fas fa-file-export"></i> Export Customers</button>
+            </div>
+        </div>
+
+        <!-- ===== STATISTICS CARDS ===== -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-number">{{ total_customers|default(0) }}</div>
+                <div class="stat-label">Total Customers</div>
+                <div class="stat-sub">All registered users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+                <div class="stat-number">{{ active_customers|default(0) }}</div>
+                <div class="stat-label">Active Customers</div>
+                <div class="stat-sub">Currently active</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-user-slash"></i></div>
+                <div class="stat-number">{{ inactive_customers|default(0) }}</div>
+                <div class="stat-label">Inactive Customers</div>
+                <div class="stat-sub">Not active</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-user-plus"></i></div>
+                <div class="stat-number">{{ new_customers|default(0) }}</div>
+                <div class="stat-label">New This Month</div>
+                <div class="stat-sub">Joined this month</div>
+            </div>
+        </section>
+
+        <!-- ===== SEARCH & FILTER PANEL ===== -->
+        <section class="filter-card">
+            <h3><i class="fas fa-sliders-h"></i> Search & Filter Customers</h3>
+            <form class="filter-form">
+                <div class="filter-row">
+                    <div class="filter-group full-width">
+                        <label><i class="fas fa-search"></i> Search</label>
+                        <input type="text" placeholder="Search by customer name, email, phone, or customer ID">
+                    </div>
+                </div>
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label><i class="fas fa-wallet"></i> Account Type</label>
+                        <select>
+                            <option>All</option>
+                            <option>Savings Account</option>
+                            <option>Current Account</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fas fa-circle"></i> Status</label>
+                        <select>
+                            <option>All</option>
+                            <option>Active</option>
+                            <option>Inactive</option>
+                            <option>Pending</option>
+                            <option>Blocked</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fas fa-calendar-alt"></i> From Date</label>
+                        <input type="date">
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="fas fa-calendar-alt"></i> To Date</label>
+                        <input type="date">
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    <button class="btn-primary"><i class="fas fa-search"></i> Search</button>
+                    <button class="btn-outline"><i class="fas fa-filter"></i> Apply Filter</button>
+                    <button class="btn-outline" type="reset"><i class="fas fa-undo-alt"></i> Reset</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ===== CUSTOMER TABLE ===== -->
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>Customer</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Account Type</th>
+                            <th>Registration Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for customer in customers %}
+                        <tr>
+                            <td><span class="customer-id">{{ customer.customer_id }}</span></td>
+                            <td>
+                                <div class="customer-cell">
+                                    <div class="avatar-initial">{{ customer.full_name[0] }}</div>
+                                    <span>{{ customer.full_name }}</span>
+                                </div>
+                            </td>
+                            <td>{{ customer.email }}</td>
+                            <td>{{ customer.phone }}</td>
+                            <td>{{ customer.account_type }}</td>
+                            <td>{{ customer.created_at }}</td>
+                            <td>
+                                <span class="badge {% if customer.status == 'Active' %}badge-success{% elif customer.status == 'Pending' %}badge-blue{% elif customer.status == 'Blocked' %}badge-danger{% else %}badge-neutral{% endif %}">
+                                    {{ customer.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-icons">
+                                    <a href="#" title="View"><i class="fas fa-eye"></i></a>
+                                    <a href="#" title="Edit"><i class="fas fa-edit"></i></a>
+                                    <a href="#" title="Activate"><i class="fas fa-check-circle"></i></a>
+                                    <a href="#" title="Deactivate"><i class="fas fa-pause-circle"></i></a>
+                                    <a href="#" title="Delete"><i class="fas fa-trash-alt"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- empty state -->
+            {% if not customers %}
+            <div class="empty-state">
+                <i class="fas fa-user-slash"></i>
+                <h4>No Customers Found</h4>
+                <p>Try changing your search or filter settings.</p>
+                <button class="btn-outline"><i class="fas fa-undo-alt"></i> Reset Filters</button>
+            </div>
+            {% endif %}
+
+            <!-- pagination -->
+            <div class="pagination-wrap">
+                <ul class="pagination">
+                    <li><a href="#"><i class="fas fa-chevron-left"></i> Previous</a></li>
+                    <li class="active"><a href="#">1</a></li>
+                    <li><a href="#">2</a></li>
+                    <li><a href="#">3</a></li>
+                    <li><a href="#">4</a></li>
+                    <li><a href="#">5</a></li>
+                    <li><a href="#">Next <i class="fas fa-chevron-right"></i></a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ===== CUSTOMER DETAILS + ACCOUNT SUMMARY (grid) ===== -->
+        <div class="details-grid">
+            <!-- Customer Details -->
+            <section class="details-card">
+                <h3><i class="fas fa-id-card"></i> Customer Details</h3>
+                <div class="details-grid-inner">
+                    <div><span>Customer ID</span> <strong>{{ selected_customer.customer_id if selected_customer else 'N/A' }}</strong></div>
+                    <div><span>Full Name</span> <strong>{{ selected_customer.full_name if selected_customer else 'N/A' }}</strong></div>
+                    <div><span>Email</span> <strong>{{ selected_customer.email if selected_customer else 'N/A' }}</strong></div>
+                    <div><span>Phone</span> <strong>{{ selected_customer.phone if selected_customer else 'N/A' }}</strong></div>
+                    <div><span>Date of Birth</span> <strong>{{ selected_customer.date_of_birth if selected_customer else 'N/A' }}</strong></div>
+                    <div><span>Gender</span> <strong>{{ selected_customer.gender if selected_customer else 'N/A' }}</strong></div>
+                    <div><span>Address</span> <strong>{{ selected_customer.address if selected_customer else 'N/A' }}</strong></div>
+                    <div><span>City</span> <strong>{{ selected_customer.city if selected_customer else 'N/A' }}</strong></div>
+                    <div><span>State</span> <strong>{{ selected_customer.state if selected_customer else 'N/A' }}</strong></div>
+                    <div><span>PIN Code</span> <strong>{{ selected_customer.pin_code if selected_customer else 'N/A' }}</strong></div>
+                    <div><span>Status</span> <strong>{{ selected_customer.status if selected_customer else 'N/A' }}</strong></div>
+                </div>
+            </section>
+
+            <!-- Bank Account Information -->
+            <section class="details-card">
+                <h3><i class="fas fa-university"></i> Bank Account Information</h3>
+                <div class="details-grid-inner">
+                    <div><span>Account Number</span> <strong>{{ selected_customer.account_number if selected_customer else 'N/A' }}</strong></div>
+                    <div><span>Account Type</span> <strong>{{ selected_customer.account_type if selected_customer else 'N/A' }}</strong></div>
+                    <div><span>Balance</span> <strong>{{ selected_customer.balance if selected_customer else 'N/A' }}</strong></div>
+                    <div><span>IFSC Code</span> <strong>{{ selected_customer.ifsc_code if selected_customer else 'N/A' }}</strong></div>
+                    <div><span>Branch</span> <strong>{{ selected_customer.branch_name if selected_customer else 'N/A' }}</strong></div>
+                    <div><span>Account Status</span> <strong>{{ selected_customer.account_status if selected_customer else 'N/A' }}</strong></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ===== RECENT CUSTOMER ACTIVITY (timeline) ===== -->
+        <section class="activity-card">
+            <h3><i class="fas fa-history"></i> Recent Customer Activity</h3>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-badge"><i class="fas fa-circle"></i></div>
+                    <div class="timeline-content">
+                        <h4>Account Created</h4>
+                        <p>Customer account was successfully created</p>
+                        <span class="timeline-date">24 Aug 2026</span>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-badge"><i class="fas fa-circle"></i></div>
+                    <div class="timeline-content">
+                        <h4>Profile Updated</h4>
+                        <p>Customer updated their profile information</p>
+                        <span class="timeline-date">23 Aug 2026</span>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-badge"><i class="fas fa-circle"></i></div>
+                    <div class="timeline-content">
+                        <h4>Deposit Made</h4>
+                        <p>Customer made a deposit of ₹5,000</p>
+                        <span class="timeline-date">22 Aug 2026</span>
+                    </div>
+                </div>
+                <div class="timeline-empty">
+                    <i class="fas fa-info-circle"></i> No recent activity available.
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== FOOTER ===== -->
+        <footer>
+            <p>© 2026 SecureBank Admin Portal. All Rights Reserved.</p>
+            <div>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Security Policy</a>
+                <a href="#">Help Center</a>
+            </div>
+        </footer>
+
+    </div> <!-- /main-wrapper -->
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Withdraw</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- separate CSS: withdraw.css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/Withdraw Money.css') }}">
+</head>
+<body>
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" aria-label="Main navigation">
+        <div class="sidebar-brand">
+            <i class="fas fa-shield-alt"></i>
+            <span>SecureBank</span>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('account') }}"><i class="fas fa-user-circle"></i> My Account</a></li>
+                {% if user.is_admin %}<li><a href="{{ url_for('deposit') }}"><i class="fas fa-arrow-down"></i> Deposit</a></li>{% endif %}
+                <li class="active"><a href="{{ url_for('withdraw') }}"><i class="fas fa-arrow-up"></i> Withdraw</a></li>
+                <li><a href="{{ url_for('transfer') }}"><i class="fas fa-exchange-alt"></i> Transfer Money</a></li>
+                <li><a href="{{ url_for('transactions') }}"><i class="fas fa-receipt"></i> Transactions</a></li>
+                <li><a href="{{ url_for('profile') }}"><i class="fas fa-id-badge"></i> Profile</a></li>
+                <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <ul>
+                <li><a href="#"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+        <!-- TOP NAVBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1>Withdraw Money</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                <button class="icon-btn" aria-label="Notifications"><i class="fas fa-bell"></i></button>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name={{ user.full_name|urlencode }}&background=0F5BFF&color=fff&size=40" alt="{{ user.full_name }}">
+                    <span class="user-name">{{ user.full_name }}</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE HEADER -->
+        <section class="page-header">
+            <div>
+                <h2>Withdraw Money</h2>
+                <p>Withdraw money securely from your bank account.</p>
+            </div>
+            <div class="header-summary">
+                <div class="hs-item">
+                    <span class="hs-label">Available Balance</span>
+                    <span class="hs-value">₹{{ '{:,.2f}'.format(user.balance) }}</span>
+                </div>
+                <div class="hs-item">
+                    <span class="hs-label">Account Type</span>
+                    <span class="hs-value">{{ account.account_type }}</span>
+                </div>
+                <div class="hs-item">
+                    <span class="hs-label">Account Number</span>
+                    <span class="hs-value">**** {{ user.account_number[-4:] }}</span>
+                </div>
+                <div class="hs-item">
+                    <span class="hs-label">Status</span>
+                    <span class="hs-value {{ 'active' if user.is_active else 'inactive' }}"><i class="fas fa-circle"></i> {{ 'Active' if user.is_active else 'Inactive' }}</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== WITHDRAW GRID ===== -->
+        <div class="withdraw-grid">
+            <!-- MAIN WITHDRAW FORM -->
+            <section class="withdraw-form-card">
+                <h3><i class="fas fa-wallet"></i> Withdraw Funds</h3>
+                
+                <div class="current-balance-box">
+                    <span class="cb-label"><i class="fas fa-wallet"></i> Available Balance</span>
+                    <span class="cb-amount">₹{{ '{:,.2f}'.format(user.balance) }}</span>
+                </div>
+
+                <!-- Amount Input -->
+                <div class="amount-group">
+                    <label for="withdraw-amount">Enter Withdrawal Amount</label>
+                    <div class="input-currency">
+                        <span class="currency-symbol">₹</span>
+                        <input type="number" id="withdraw-amount" value="" min="1" step="100" placeholder="0.00">
+                    </div>
+                    <div class="quick-amounts">
+                        <button class="quick-btn" data-amount="500">₹500</button>
+                        <button class="quick-btn" data-amount="1000">₹1,000</button>
+                        <button class="quick-btn" data-amount="2000">₹2,000</button>
+                        <button class="quick-btn" data-amount="5000">₹5,000</button>
+                        <button class="quick-btn" data-amount="10000">₹10,000</button>
+                    </div>
+                </div>
+
+                <!-- Withdrawal Method -->
+                <div class="method-section">
+                    <p class="method-title">Select Withdrawal Method</p>
+                    <div class="method-grid">
+                        <label class="method-card">
+                            <input type="radio" name="method" value="bank" checked>
+                            <i class="fas fa-university"></i>
+                            <span class="method-name">Bank Transfer</span>
+                            <small>Transfer funds to another bank account</small>
+                        </label>
+                        <label class="method-card">
+                            <input type="radio" name="method" value="atm">
+                            <i class="fas fa-credit-card"></i>
+                            <span class="method-name">ATM Withdrawal</span>
+                            <small>Withdraw cash using your bank card</small>
+                        </label>
+                        <label class="method-card">
+                            <input type="radio" name="method" value="cash">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span class="method-name">Cash Withdrawal</span>
+                            <small>Record a cash withdrawal</small>
+                        </label>
+                        <label class="method-card">
+                            <input type="radio" name="method" value="other">
+                            <i class="fas fa-ellipsis-h"></i>
+                            <span class="method-name">Other</span>
+                            <small>Other withdrawal method</small>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Destination Account Information -->
+                <div class="destination-section">
+                    <p class="method-title"><i class="fas fa-university"></i> Destination Account</p>
+                    <div class="dest-grid">
+                        <div class="form-group">
+                            <label for="dest-account">Destination Account Number</label>
+                            <input type="text" id="dest-account" placeholder="Enter destination account number">
+                        </div>
+                        <div class="form-group">
+                            <label for="confirm-account">Confirm Account Number</label>
+                            <input type="text" id="confirm-account" placeholder="Confirm account number">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="beneficiary">Beneficiary Name</label>
+                            <input type="text" id="beneficiary" placeholder="Enter beneficiary name">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="desc-group">
+                    <label for="withdraw-desc">Description <span>(optional)</span></label>
+                    <input type="text" id="withdraw-desc" placeholder="Enter withdrawal description">
+                </div>
+
+                <!-- Withdrawal Summary -->
+                <div class="summary-box">
+                    <h4><i class="fas fa-receipt"></i> Withdrawal Summary</h4>
+                    <div class="summary-row">
+                        <span>Current Balance</span>
+                        <span>₹{{ '{:,.2f}'.format(user.balance) }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Withdrawal Amount</span>
+                        <span class="highlight">₹<span id="withdraw-summary-amount">0</span></span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Remaining Balance</span>
+                        <span class="new-balance">₹<span id="remaining-balance-amount">{{ '{:,.2f}'.format(user.balance) }}</span></span>
+                    </div>
+                </div>
+
+                <!-- Balance Validation Notice -->
+                <div class="validation-notice success" id="balance-validation">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>Balance Check</strong>
+                        <p>Your available balance is sufficient for this transaction.</p>
+                    </div>
+                </div>
+
+                <!-- Security Notice -->
+                <div class="security-box">
+                    <i class="fas fa-shield-alt shield-icon"></i>
+                    <div>
+                        <strong><i class="fas fa-lock"></i> Secure Withdrawal</strong>
+                        <p>Your withdrawal request is protected and securely processed.</p>
+                    </div>
+                    <span class="secure-badge"><i class="fas fa-check-circle"></i> Secured</span>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn-primary">Withdraw Money</button>
+                    <button class="btn-secondary">Cancel</button>
+                </div>
+
+                <!-- Important Info -->
+                <div class="info-note">
+                    <i class="fas fa-info-circle"></i>
+                    Please verify the withdrawal amount and destination details before confirming the transaction.
+                </div>
+            </section>
+
+            <!-- ===== SIDEBAR CONTENT ===== -->
+            <aside class="sidebar-content">
+                <!-- Recent Withdrawals -->
+                <div class="recent-card">
+                    <div class="recent-header">
+                        <h3><i class="fas fa-clock"></i> Recent Withdrawals</h3>
+                        <a href="{{ url_for('transactions') }}" class="view-all">View All</a>
+                    </div>
+                    <ul class="recent-list">
+                        {% for transaction in recent_withdrawals %}
+                        <li>
+                            <i class="fas fa-arrow-up tx-icon withdrawal"></i>
+                            <div class="tx-info">
+                                <span class="tx-name">{{ transaction.description or 'Withdrawal' }}</span>
+                                <span class="tx-date">{{ transaction.created_at.strftime('%d %b %Y') }}</span>
+                            </div>
+                            <span class="tx-amount negative">-₹{{ '{:,.2f}'.format(transaction.amount) }}</span>
+                            <span class="tx-status {{ transaction.status|lower }}">{{ transaction.status }}</span>
+                        </li>
+                        {% else %}
+                        <li>
+                            <div class="tx-info">
+                                <span class="tx-name">No recent withdrawals</span>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Withdrawal Limit Information -->
+                <div class="limit-card">
+                    <h4><i class="fas fa-chart-bar"></i> Withdrawal Information</h4>
+                    <div class="limit-item">
+                        <span class="limit-label">Daily Withdrawal Limit</span>
+                        <span class="limit-value">₹{{ '{:,.2f}'.format(daily_limit) }}</span>
+                    </div>
+                    <div class="limit-item">
+                        <span class="limit-label">Today's Withdrawals</span>
+                        <span class="limit-value">₹{{ '{:,.2f}'.format(today_withdrawals) }}</span>
+                    </div>
+                    <div class="limit-item">
+                        <span class="limit-label">Remaining Daily Limit</span>
+                        <span class="limit-value highlight">₹{{ '{:,.2f}'.format(daily_limit - today_withdrawals) }}</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width:{{ [(today_withdrawals / daily_limit) * 100, 100]|min }}%;"></div>
+                    </div>
+                </div>
+
+                <!-- Support Card -->
+                <div class="support-card">
+                    <h4><i class="fas fa-life-ring"></i> Need Help?</h4>
+                    <p>Our support team is available to assist you with your withdrawal.</p>
+                    <div class="support-buttons">
+                        <a href="#" class="btn-support-primary">Contact Support</a>
+                        <a href="#" class="btn-support-secondary">Help Center</a>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <footer class="footer">
+            <p>© 2026 SecureBank. All Rights Reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms & Conditions</a>
+                <a href="#">Help Center</a>
+            </div>
+        </footer>
+    </main>
+</body>
+</html>

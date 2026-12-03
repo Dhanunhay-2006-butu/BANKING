@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Notifications</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body data-theme="{{ current_theme }}">
+    <aside class="sidebar" aria-label="Admin navigation">
+        <a class="sidebar-brand" href="{{ url_for('admin_dashboard') }}">
+            <i class="fas fa-shield-alt" aria-hidden="true"></i>
+            <span>SecureBank<small>Admin Panel</small></span>
+        </a>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a>
+            <a href="{{ url_for('admin_customers') }}"><i class="fas fa-users"></i> Customers</a>
+            <a href="{{ url_for('admin_accounts') }}"><i class="fas fa-university"></i> Accounts</a>
+            <a href="{{ url_for('admin_transactions') }}"><i class="fas fa-receipt"></i> Transactions</a>
+            <a href="{{ url_for('admin_deposits') }}"><i class="fas fa-arrow-down"></i> Deposits</a>
+            <a href="{{ url_for('admin_withdrawals') }}"><i class="fas fa-arrow-up"></i> Withdrawals</a>
+            <a href="{{ url_for('admin_transfers') }}"><i class="fas fa-exchange-alt"></i> Transfers</a>
+            <a href="{{ url_for('admin_reports') }}"><i class="fas fa-chart-bar"></i> Reports</a>
+            <a class="active" href="{{ url_for('admin_notifications') }}" aria-current="page"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="{{ url_for('admin_settings') }}"><i class="fas fa-cog"></i> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="{{ url_for('admin_support') }}"><i class="fas fa-question-circle"></i> Help &amp; Support</a>
+            <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">Operations / Admin</p>
+                <h1>Notifications</h1>
+            </div>
+            <div class="topbar-actions">
+                <label class="search-box" for="notification-search"><i class="fas fa-search"></i><input id="notification-search" type="search" placeholder="Search notifications" aria-label="Search notifications"></label>
+                <button class="icon-btn" type="button" aria-label="Unread notifications"><i class="fas fa-bell"></i><span>{{ unread_notifications|default(0) }}</span></button>
+                <div class="profile"><img src="https://ui-avatars.com/api/?name=Administrator&background=D41514&color=fff&size=40" alt="Administrator"><strong>{{ admin_user.full_name|default('Administrator') }}</strong></div>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+        {% endwith %}
+
+        <section class="page-intro">
+            <div><span class="section-kicker">Control room</span><h2>Keep every alert accounted for.</h2><p>Review admin alerts, monitor delivery, and send a clear message to your operations team.</p></div>
+            <a class="button primary" href="#create-notification"><i class="fas fa-plus"></i> Create notification</a>
+        </section>
+
+        <section class="stats-grid" aria-label="Notification summary">
+            <article class="stat-card"><span class="stat-icon blue"><i class="fas fa-bell"></i></span><strong>{{ total_notifications|default(0) }}</strong><span>Total notifications</span><small>All admin alerts</small></article>
+            <article class="stat-card"><span class="stat-icon amber"><i class="fas fa-envelope"></i></span><strong>{{ unread_notifications|default(0) }}</strong><span>Unread</span><small>Needs review</small></article>
+            <article class="stat-card"><span class="stat-icon green"><i class="fas fa-envelope-open"></i></span><strong>{{ read_notifications|default(0) }}</strong><span>Read</span><small>Already reviewed</small></article>
+            <article class="stat-card"><span class="stat-icon red"><i class="fas fa-flag"></i></span><strong>{{ high_priority_notifications|default(0) }}</strong><span>High priority</span><small>Requires attention</small></article>
+        </section>
+
+        <div class="content-grid">
+            <section class="panel notifications-panel">
+                <div class="panel-heading"><div><span class="section-kicker">Inbox</span><h3>Recent notifications</h3></div><span class="count-pill">{{ notifications|length if notifications else 0 }} total</span></div>
+                <div class="filter-row"><button class="filter active" type="button">All</button><button class="filter" type="button">Unread</button><button class="filter" type="button">High priority</button><button class="filter" type="button">System</button></div>
+                {% if notifications %}
+                    <div class="notification-list">
+                    {% for notification in notifications %}
+                        <article class="notification-row {{ 'unread' if not notification.is_read else '' }}">
+                            <span class="notification-icon {{ notification.notification_type|default('System')|lower }}"><i class="fas fa-{{ 'shield-alt' if notification.notification_type == 'Security' else 'exchange-alt' if notification.notification_type == 'Transaction' else 'bullhorn' if notification.notification_type == 'Announcement' else 'bell' }}"></i></span>
+                            <div class="notification-copy"><div class="notification-title"><h4><a href="{{ url_for('admin_notifications', selected=notification.notification_id) }}">{{ notification.title }}</a></h4><span class="priority {{ notification.priority|default('Normal')|lower }}">{{ notification.priority|default('Normal') }}</span></div><p>{{ notification.message }}</p><small><i class="fas fa-tag"></i> {{ notification.notification_type|default('System') }} <i class="fas fa-clock"></i> {{ notification.created_at|default('Recently') }}</small></div>
+                            <span class="read-state">{{ 'Unread' if not notification.is_read else 'Read' }}</span>
+                            <form method="post" action="{{ url_for('admin_notification_action', notification_id=notification.notification_id) }}" onsubmit="return confirm('Archive this admin notification?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <input type="hidden" name="action" value="archive">
+                                <button class="button outline" type="submit">Archive</button>
+                            </form>
+                        </article>
+                    {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state"><span><i class="fas fa-bell-slash"></i></span><h4>Your notification queue is clear</h4><p>New system alerts will appear here as they are created.</p><a class="button outline" href="#create-notification">Create the first notification</a></div>
+                {% endif %}
+            </section>
+
+            <aside class="panel details-panel">
+                <div class="panel-heading"><div><span class="section-kicker">Inspector</span><h3>Notification details</h3></div><i class="fas fa-info-circle panel-heading-icon"></i></div>
+                {% if selected_notification %}
+                    <form method="post" action="{{ url_for('admin_notification_action', notification_id=selected_notification.notification_id) }}" class="admin-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="action" value="edit">
+                        <label>Title<input name="title" type="text" maxlength="200" required value="{{ selected_notification.title }}"></label>
+                        <label>Message<textarea name="message" rows="5" required>{{ selected_notification.message }}</textarea></label>
+                        <button class="button primary" type="submit">Save changes</button>
+                    </form>
+                    <dl class="details-list"><div><dt>Type</dt><dd>{{ selected_notification.notification_type|default('System') }}</dd></div><div><dt>Priority</dt><dd><span class="priority {{ selected_notification.priority|default('Normal')|lower }}">{{ selected_notification.priority|default('Normal') }}</span></dd></div><div><dt>Status</dt><dd>{{ 'Read' if selected_notification.is_read else 'Unread' }}</dd></div></dl>
+                {% else %}<div class="empty-state compact"><i class="fas fa-mouse-pointer"></i><p>Select a notification to inspect its details.</p></div>{% endif %}
+            </aside>
+        </div>
+
+        <div class="summary-grid">
+            <section class="panel summary-panel"><div class="panel-heading"><div><span class="section-kicker">Customer delivery</span><h3>Delivery integration</h3></div><i class="fas fa-users panel-heading-icon"></i></div><p>Customer-facing notification delivery is not connected in this application. Notifications created here are saved only to the administrator inbox.</p></section>
+            <section class="panel summary-panel"><div class="panel-heading"><div><span class="section-kicker">Priority queue</span><h3>System alerts</h3></div><i class="fas fa-triangle-exclamation panel-heading-icon"></i></div>{% if system_alerts %}{% for alert in system_alerts[:3] %}<div class="alert-line"><span class="priority {{ alert.priority|lower }}">{{ alert.priority }}</span><div><strong>{{ alert.title }}</strong><small>{{ alert.message[:64] }}{% if alert.message|length > 64 %}...{% endif %}</small></div></div>{% endfor %}{% else %}<div class="empty-state compact"><i class="fas fa-check-circle"></i><p>No system alerts need attention.</p></div>{% endif %}</section>
+        </div>
+
+        <section class="panel form-panel" id="create-notification"><div class="panel-heading"><div><span class="section-kicker">Compose</span><h3>Create a notification</h3><p>Send a concise operational message to the admin inbox.</p></div><i class="fas fa-pen-to-square panel-heading-icon"></i></div><form method="POST" action="{{ url_for('admin_notifications') }}" class="admin-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><div class="form-grid"><label>Title<input name="title" type="text" maxlength="200" required placeholder="e.g. Scheduled maintenance window"></label><label>Type<select name="notification_type"><option>System</option><option>Transaction</option><option>Security</option><option>Account</option><option>Announcement</option></select></label><label class="wide">Message<textarea name="message" rows="4" required placeholder="Write the notification message..."></textarea></label><label>Priority<select name="priority"><option>Normal</option><option>High</option><option>Critical</option></select></label></div><div class="form-actions"><button class="button primary" type="submit"><i class="fas fa-paper-plane"></i> Publish notification</button><button class="button outline" type="reset">Clear form</button></div></form></section>
+
+        <footer class="footer"><span>SecureBank Admin Portal · 2026</span><span>Authorized access only</span></footer>
+    </main>
+    <script defer src="{{ url_for('static', filename='js/global-loader.js') }}"></script>
+</body>
+</html>

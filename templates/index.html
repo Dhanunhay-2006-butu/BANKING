@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureBank · premium banking</title>
+  <!-- Font Awesome 6 (free) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Font (Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <!-- style.css will be linked separately -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body data-theme="{{ current_theme }}">
+  <!-- =========================== -->
+  <!-- 1. TOP NAVIGATION BAR       -->
+  <!-- =========================== -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <div class="nav-brand">
+        <i class="fas fa-university brand-icon"></i>
+        <span class="brand-name">SecureBank</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#hero" class="active">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#security">Security</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="{{ url_for('login') }}" class="btn btn-outline"><i class="fas fa-sign-in-alt"></i> Login</a>
+        <a href="{{ url_for('register') }}" class="btn btn-primary"><i class="fas fa-user-plus"></i> Register</a>
+      </div>
+      <div class="hamburger">
+        <i class="fas fa-bars"></i>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =========================== -->
+  <!-- 2. HERO SECTION             -->
+  <!-- =========================== -->
+  <section class="hero" id="hero">
+    <div class="container hero-grid">
+      <!-- left -->
+      <div class="hero-content">
+        <span class="badge"><i class="fas fa-shield-alt"></i> TRUSTED DIGITAL BANKING</span>
+        <h1>Banking Made Simple, Secure & Smarter</h1>
+        <p class="quote">“Your money is more than a balance — it's your future, your goals, and your confidence.”</p>
+        <p class="sub-quote">Experience secure digital banking designed around you.</p>
+        <div class="hero-buttons">
+          <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg"><i class="fas fa-sign-in-alt"></i> Login to Your Account</a>
+          <a href="{{ url_for('register') }}" class="btn btn-outline btn-lg"><i class="fas fa-user-plus"></i> Create New Account</a>
+        </div>
+        <div class="security-message">
+          <i class="fas fa-shield-alt"></i> <i class="fas fa-lock"></i> Protected by secure banking technology
+        </div>
+      </div>
+      <!-- right: banking visual -->
+      <div class="hero-visual">
+        <div class="card-glass card-main">
+          <div class="card-brand">
+            <i class="fas fa-university"></i> SecureBank
+          </div>
+          <div class="card-number">**** **** **** ****</div>
+          <div class="card-holder">YOUR NAME</div>
+          <div class="card-type">ACCOUNT</div>
+        </div>
+        <!-- floating cards -->
+        <div class="float-card float-balance">
+          <i class="fas fa-wallet"></i>
+          <span class="label">Available Balance</span>
+          <span class="value">₹ - - - - - -</span>
+        </div>
+        <div class="float-card float-secure">
+          <i class="fas fa-shield-alt"></i>
+          <span class="label">Secure Transaction</span>
+          <span class="value">Protected</span>
+        </div>
+        <div class="float-card float-transfer">
+          <i class="fas fa-exchange-alt"></i>
+          <span class="label">Money Transfer</span>
+          <span class="value">Fast & Easy</span>
+        </div>
+        <!-- abstract shapes -->
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================== -->
+  <!-- 4. QUOTATION / TRUST        -->
+  <!-- =========================== -->
+  <section class="trust-quote">
+    <div class="container">
+      <i class="fas fa-quote-left quote-icon"></i>
+      <blockquote>“Banking with confidence today, building your future tomorrow.”</blockquote>
+    </div>
+  </section>
+
+  <!-- =========================== -->
+  <!-- 5. QUICK BANKING FEATURES   -->
+  <!-- =========================== -->
+  <section class="features" id="services">
+    <div class="container">
+      <h2 class="section-title">Everything You Need in One Place</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="icon-circle"><i class="fas fa-shield-alt"></i></div>
+          <h3>Secure Banking</h3>
+          <p>Protect your money and account with modern security features.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-circle"><i class="fas fa-bolt"></i></div>
+          <h3>Fast Transfers</h3>
+          <p>Send money quickly and conveniently.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-circle"><i class="fas fa-hand-holding-usd"></i></div>
+          <h3>Easy Deposits</h3>
+          <p>Add money to your account with a simple process.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-circle"><i class="fas fa-money-bill-wave"></i></div>
+          <h3>Easy Withdrawals</h3>
+          <p>Access your funds whenever you need them.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-circle"><i class="fas fa-history"></i></div>
+          <h3>Transaction History</h3>
+          <p>Track your banking activity clearly.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-circle"><i class="fas fa-clock"></i></div>
+          <h3>24/7 Account Access</h3>
+          <p>Manage your account anytime, anywhere.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================== -->
+  <!-- 6. WHY CHOOSE SECUREBANK    -->
+  <!-- =========================== -->
+  <section class="why-choose" id="about">
+    <div class="container why-grid">
+      <div class="why-left">
+        <h2>Why Choose SecureBank?</h2>
+        <ul class="why-list">
+          <li><i class="fas fa-check-circle"></i> Secure Transactions</li>
+          <li><i class="fas fa-check-circle"></i> Fast Banking Operations</li>
+          <li><i class="fas fa-check-circle"></i> Simple User Experience</li>
+          <li><i class="fas fa-check-circle"></i> 24/7 Account Access</li>
+          <li><i class="fas fa-check-circle"></i> Transparent Transaction Records</li>
+          <li><i class="fas fa-check-circle"></i> Modern Digital Banking</li>
+        </ul>
+      </div>
+      <div class="why-right">
+        <div class="dashboard-preview">
+          <div class="dash-item"><span>Balance</span> <strong>₹ - - - - - -</strong></div>
+          <div class="dash-item"><span>Deposit</span> <strong>₹ - - - - - -</strong></div>
+          <div class="dash-item"><span>Withdraw</span> <strong>₹ - - - - - -</strong></div>
+          <div class="dash-item"><span>Transfer</span> <strong>₹ - - - - - -</strong></div>
+          <div class="dash-item mini-chart">
+            <span>Recent</span>
+            <div class="chart-bars">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================== -->
+  <!-- 7. BANKING STATISTICS       -->
+  <!-- =========================== -->
+  <section class="stats">
+    <div class="container stats-grid">
+      <div><span class="stat-number">{{ total_customers|default('10K+') }}</span><span class="stat-label">Happy Customers</span></div>
+      <div><span class="stat-number">{{ total_transactions|default('25K+') }}</span><span class="stat-label">Successful Transactions</span></div>
+      <div><span class="stat-number">99.9%</span><span class="stat-label">Secure Platform</span></div>
+      <div><span class="stat-number">24/7</span><span class="stat-label">Banking Access</span></div>
+    </div>
+  </section>
+
+  <!-- =========================== -->
+  <!-- 8. SECURITY SECTION         -->
+  <!-- =========================== -->
+  <section class="security-section" id="security">
+    <div class="container security-grid">
+      <div class="security-text">
+        <h2>Your Security Comes First</h2>
+        <p class="security-quote">“Your trust is our strongest security.”</p>
+        <ul>
+          <li><i class="fas fa-lock"></i> Secure Login</li>
+          <li><i class="fas fa-user-shield"></i> Protected Customer Data</li>
+          <li><i class="fas fa-shield-alt"></i> Secure Transactions</li>
+          <li><i class="fas fa-eye"></i> Account Monitoring</li>
+          <li><i class="fas fa-key"></i> Password Protection</li>
+        </ul>
+      </div>
+      <div class="security-illustration">
+        <i class="fas fa-shield-alt shield-icon"></i>
+        <i class="fas fa-lock lock-icon"></i>
+        <div class="pattern-shapes"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================== -->
+  <!-- 9. HOW IT WORKS             -->
+  <!-- =========================== -->
+  <section class="how-it-works">
+    <div class="container">
+      <h2 class="section-title">How It Works</h2>
+      <div class="steps">
+        <div class="step"><span class="step-num">01</span><span class="step-label">Register</span></div>
+        <div class="step-line"></div>
+        <div class="step"><span class="step-num">02</span><span class="step-label">Login</span></div>
+        <div class="step-line"></div>
+        <div class="step"><span class="step-num">03</span><span class="step-label">Manage Your Account</span></div>
+        <div class="step-line"></div>
+        <div class="step"><span class="step-num">04</span><span class="step-label">Bank Securely</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================== -->
+  <!-- 10. CALL TO ACTION          -->
+  <!-- =========================== -->
+  <section class="cta">
+    <div class="container cta-box">
+      <h2>Ready to Experience Smarter Banking?</h2>
+      <p>Open your SecureBank account and take control of your financial journey.</p>
+      <div class="cta-buttons">
+        <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg"><i class="fas fa-sign-in-alt"></i> Login</a>
+        <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg"><i class="fas fa-user-plus"></i> Create Account</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================== -->
+  <!-- 11. CUSTOMER QUOTE          -->
+  <!-- =========================== -->
+  <section class="customer-quote">
+    <div class="container">
+      <div class="quote-card">
+        <i class="fas fa-quote-left"></i>
+        <p>“Simple banking, clear transactions, and a secure experience.”</p>
+        <span>— SecureBank Customer</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================== -->
+  <!-- 12. FOOTER                  -->
+  <!-- =========================== -->
+  <footer id="contact">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <i class="fas fa-university"></i> SecureBank
+        <p>Secure, simple and modern digital banking.</p>
+        <div class="social-icons">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-linkedin-in"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+        </div>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#hero">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#security">Security</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Banking</h4>
+        <ul>
+          <li><a href="{{ url_for('account') }}">Accounts</a></li>
+          <li><a href="{{ url_for('withdraw') }}">Withdrawals</a></li>
+          <li><a href="{{ url_for('transfer') }}">Transfers</a></li>
+          <li><a href="{{ url_for('transactions') }}">Transactions</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Contact Support</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms & Conditions</a></li>
+        </ul>
+      </div>
+      <div class="footer-contact">
+        <h4>Contact</h4>
+        <p><i class="fas fa-envelope"></i> support@securebank.com</p>
+        <p><i class="fas fa-phone"></i> +91 98765 43210</p>
+        <p><i class="fas fa-map-marker-alt"></i> Kakinada, Andhra Pradesh</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 SecureBank. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- small floating notification (extra) -->
+  <div class="float-notification">
+    <i class="fas fa-bell"></i> Secure Banking
+  </div>
+
+  <script defer src="{{ url_for('static', filename='js/global-loader.js') }}"></script>
+</body>
+</html>

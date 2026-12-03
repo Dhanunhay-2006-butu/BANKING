@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SecureBank · Admin Profile &amp; Settings</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-settings.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body>
+    <aside class="sidebar" aria-label="Admin navigation">
+        <a class="brand" href="{{ url_for('admin_dashboard') }}">SecureBank <span>Administration</span></a>
+        <nav>
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_customers') }}">Customers</a>
+            <a href="{{ url_for('admin_accounts') }}">Accounts</a>
+            <a href="{{ url_for('admin_transactions') }}">Transactions</a>
+            <a href="{{ url_for('admin_deposits') }}">Deposits</a>
+            <a href="{{ url_for('admin_withdrawals') }}">Withdrawals</a>
+            <a href="{{ url_for('admin_transfers') }}">Transfers</a>
+            <a href="{{ url_for('admin_loans') }}">Loans</a>
+            <a href="{{ url_for('admin_reports') }}">Reports</a>
+            <a href="{{ url_for('admin_notifications') }}">Notifications</a>
+            <a class="active" href="{{ url_for('admin_settings') }}" aria-current="page">Profile &amp; Settings</a>
+        </nav>
+        <a class="logout" href="{{ url_for('admin_logout') }}">Sign out</a>
+    </aside>
+    <main class="content">
+        <header class="topbar">
+            <div><p class="eyebrow">Administration / Account</p><h1>Profile &amp; Settings</h1></div>
+            <strong>{{ admin.full_name }}</strong>
+        </header>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}<div class="messages">{% for category, message in messages %}<p class="{{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+        {% endwith %}
+        <div class="settings-grid">
+            <section class="panel">
+                <h2>Administrator profile</h2>
+                <p>Update only your own contact information. Administrator privileges cannot be changed here.</p>
+                <form method="post" action="{{ url_for('admin_settings') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="action" value="update_profile">
+                    <label>Full name<input name="full_name" maxlength="100" required value="{{ admin.full_name }}"></label>
+                    <label>Email<input name="email" type="email" maxlength="120" required value="{{ admin.email }}"></label>
+                    <label>Phone<input name="phone" type="tel" maxlength="20" value="{{ admin.phone or '' }}"></label>
+                    <label>Administrator ID<input value="{{ admin.id }}" readonly></label>
+                    <button type="submit">Save profile</button>
+                </form>
+            </section>
+            <section class="panel">
+                <h2>Change password</h2>
+                <p>Use at least 8 characters, including uppercase, lowercase, a number, and a symbol. You will need to sign in again after changing it.</p>
+                <form method="post" action="{{ url_for('admin_settings') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="action" value="change_password">
+                    <label>Current password<input name="current_password" type="password" autocomplete="current-password" required></label>
+                    <label>New password<input name="new_password" type="password" autocomplete="new-password" minlength="8" required></label>
+                    <label>Confirm new password<input name="confirm_password" type="password" autocomplete="new-password" minlength="8" required></label>
+                    <button type="submit">Update password</button>
+                </form>
+            </section>
+        </div>
+        <section class="panel security-panel">
+            <h2>Session security</h2>
+            <dl>
+                <div><dt>Last successful login</dt><dd>{{ last_login }}</dd></div>
+                <div><dt>Administrator status</dt><dd>{{ 'Active' if admin.is_active else 'Inactive' }}</dd></div>
+                <div><dt>Session lifetime</dt><dd>60 minutes</dd></div>
+                <div><dt>Two-factor authentication</dt><dd>Not configured by this application</dd></div>
+                <div><dt>Login IP history</dt><dd>Not collected</dd></div>
+            </dl>
+            <p>Session expiry and secure cookie behavior are controlled by deployment configuration. This portal does not currently provide role-management or multi-factor authentication controls.</p>
+        </section>
+        <section class="panel">
+            <div class="panel-title"><div><p class="eyebrow">Accountability</p><h2>Recent administrative activity</h2></div></div>
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th>Action</th><th>Target</th><th>Details</th><th>Source IP</th><th>Date</th></tr></thead>
+                    <tbody>
+                        {% for entry in audit_logs %}
+                        <tr><td>{{ entry.action }}</td><td>{{ entry.target_type }}{% if entry.target_id %} · {{ entry.target_id }}{% endif %}</td><td>{{ entry.details or '—' }}</td><td>{{ entry.ip_address or 'Not recorded' }}</td><td>{{ entry.created_at.strftime('%d %b %Y %H:%M') }}</td></tr>
+                        {% else %}
+                        <tr><td colspan="5" class="empty">No administrative actions have been recorded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

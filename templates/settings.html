@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Settings</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
+    <script src="{{ url_for('static', filename='js/settings-theme.js') }}" defer></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body data-theme="{{ current_theme }}">
+    <div class="settings-shell">
+        <aside class="sidebar settings-sidebar" aria-label="Main navigation">
+            <a class="sidebar-brand settings-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-shield-alt" aria-hidden="true"></i><span>SecureBank</span>
+            </a>
+            <nav class="sidebar-nav" aria-label="Customer navigation">
+                <ul>
+                    <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-th-large" aria-hidden="true"></i><span>Dashboard</span></a></li>
+                    <li><a href="{{ url_for('account') }}"><i class="fas fa-user-circle" aria-hidden="true"></i><span>My Account</span></a></li>
+                    <li><a href="{{ url_for('withdraw') }}"><i class="fas fa-arrow-up" aria-hidden="true"></i><span>Withdraw</span></a></li>
+                    <li><a href="{{ url_for('transfer') }}"><i class="fas fa-exchange-alt" aria-hidden="true"></i><span>Transfer Money</span></a></li>
+                    <li><a href="{{ url_for('transactions') }}"><i class="fas fa-receipt" aria-hidden="true"></i><span>Transactions</span></a></li>
+                    <li><a href="{{ url_for('cards') }}"><i class="fas fa-credit-card" aria-hidden="true"></i><span>Cards</span></a></li>
+                    <li><a href="{{ url_for('loans') }}"><i class="fas fa-hand-holding-usd" aria-hidden="true"></i><span>Loans</span></a></li>
+                    <li><a href="{{ url_for('statements') }}"><i class="fas fa-file-invoice" aria-hidden="true"></i><span>Statements</span></a></li>
+                    <li><a href="{{ url_for('support') }}"><i class="fas fa-headset" aria-hidden="true"></i><span>Support</span></a></li>
+                    <li><a href="{{ url_for('profile') }}"><i class="fas fa-id-badge" aria-hidden="true"></i><span>Profile</span></a></li>
+                    <li class="active"><a href="{{ url_for('settings') }}" aria-current="page"><i class="fas fa-cog" aria-hidden="true"></i><span>Settings</span></a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <ul><li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt" aria-hidden="true"></i><span>Sign out</span></a></li></ul>
+            </div>
+        </aside>
+
+        <main class="main-content settings-main">
+            <header class="topbar settings-topbar">
+                <div class="settings-topbar-title">
+                    <span class="settings-eyebrow">YOUR SECUREBANK PROFILE</span>
+                    <h1>Settings</h1>
+                </div>
+                <div class="settings-user">
+                    <span class="settings-user-icon" aria-hidden="true"><i class="fas fa-user"></i></span>
+                    <span>{{ user.full_name }}</span>
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="settings-flashes" aria-live="polite">
+                        {% for category, message in messages %}
+                            <div class="settings-flash settings-flash-{{ category }}" role="status">
+                                <i class="fas {{ 'fa-circle-check' if category == 'success' else 'fa-circle-exclamation' }}" aria-hidden="true"></i>
+                                <span>{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <section class="settings-intro" aria-labelledby="settings-heading">
+                <div>
+                    <span class="settings-section-kicker">ACCOUNT PREFERENCES</span>
+                    <h2 id="settings-heading">Make this account yours.</h2>
+                    <p>Manage your personal details, security, and how SecureBank keeps you informed.</p>
+                </div>
+                <div class="settings-trust-mark"><i class="fas fa-lock" aria-hidden="true"></i><span>Protected settings</span></div>
+            </section>
+
+            <div class="settings-layout">
+                <div class="settings-primary-column">
+                    <section class="settings-panel" aria-labelledby="profile-heading">
+                        <div class="settings-panel-heading">
+                            <span class="settings-panel-icon"><i class="fas fa-address-card" aria-hidden="true"></i></span>
+                            <div><h2 id="profile-heading">Personal information</h2><p>Keep your contact details current.</p></div>
+                        </div>
+                        <form method="post" action="{{ url_for('update_settings_profile') }}" class="settings-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <div class="settings-field-grid">
+                                <label class="settings-field"><span>Full name</span><input type="text" name="full_name" value="{{ user.full_name }}" maxlength="100" autocomplete="name" required></label>
+                                <label class="settings-field"><span>Email address</span><input type="email" name="email" value="{{ user.email }}" maxlength="120" autocomplete="email" required></label>
+                                <label class="settings-field"><span>Username</span><input type="text" value="{{ user.username }}" autocomplete="username" readonly></label>
+                                <label class="settings-field"><span>Phone number</span><input type="tel" name="phone" value="{{ user.phone or '' }}" maxlength="20" autocomplete="tel" required></label>
+                            </div>
+                            <div class="settings-form-actions">
+                                <a class="settings-text-link" href="{{ url_for('edit_profile') }}">Edit full profile <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                <button class="settings-button settings-button-primary" type="submit"><i class="fas fa-check" aria-hidden="true"></i> Save changes</button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section class="settings-panel" aria-labelledby="password-heading">
+                        <div class="settings-panel-heading">
+                            <span class="settings-panel-icon settings-icon-amber"><i class="fas fa-key" aria-hidden="true"></i></span>
+                            <div><h2 id="password-heading">Password &amp; security</h2><p>Choose a strong password you do not use elsewhere.</p></div>
+                        </div>
+                        <form method="post" action="{{ url_for('change_settings_password') }}" class="settings-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <div class="settings-field-grid">
+                                <label class="settings-field settings-field-wide"><span>Current password</span><input type="password" name="current_password" autocomplete="current-password" required></label>
+                                <label class="settings-field"><span>New password</span><input type="password" name="new_password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
+                                <label class="settings-field"><span>Confirm new password</span><input type="password" name="confirm_password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
+                            </div>
+                            <div class="settings-form-actions settings-actions-end">
+                                <button class="settings-button settings-button-primary" type="submit"><i class="fas fa-shield-alt" aria-hidden="true"></i> Update password</button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section class="settings-panel" aria-labelledby="notifications-heading">
+                        <div class="settings-panel-heading">
+                            <span class="settings-panel-icon settings-icon-blue"><i class="fas fa-bell" aria-hidden="true"></i></span>
+                            <div><h2 id="notifications-heading">Notifications</h2><p>Choose which account updates reach your inbox.</p></div>
+                        </div>
+                        <form method="post" action="{{ url_for('update_settings_notifications') }}" class="settings-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <div class="settings-preference-list">
+                                <label class="settings-preference"><span class="settings-preference-copy"><strong>Email notifications</strong><small>Receive service and account updates by email.</small></span><input type="checkbox" name="email_notifications" {% if user_settings.email_notifications %}checked{% endif %}></label>
+                                <label class="settings-preference"><span class="settings-preference-copy"><strong>Transaction notifications</strong><small>Get notified when activity is recorded on your account.</small></span><input type="checkbox" name="transaction_notifications" {% if user_settings.transaction_notifications %}checked{% endif %}></label>
+                                <label class="settings-preference"><span class="settings-preference-copy"><strong>Security alerts</strong><small>Receive important sign-in and security notices.</small></span><input type="checkbox" name="security_alerts" {% if user_settings.security_alerts %}checked{% endif %}></label>
+                            </div>
+                            <div class="settings-form-actions settings-actions-end">
+                                <button class="settings-button settings-button-primary" type="submit"><i class="fas fa-check" aria-hidden="true"></i> Save notifications</button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section class="settings-panel" aria-labelledby="appearance-heading">
+                        <div class="settings-panel-heading">
+                            <span class="settings-panel-icon settings-icon-slate"><i class="fas fa-circle-half-stroke" aria-hidden="true"></i></span>
+                            <div><h2 id="appearance-heading">Appearance</h2><p>Choose the look used across SecureBank.</p></div>
+                        </div>
+                        <form method="post" action="{{ url_for('update_settings_theme') }}" class="settings-form settings-appearance-form" data-theme-form>
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <fieldset class="settings-theme-choice">
+                                <legend class="settings-visually-hidden">Color theme</legend>
+                                <label class="settings-theme-option"><input type="radio" name="theme" value="light" {% if user_settings.theme == 'light' %}checked{% endif %}><span><i class="fas fa-sun" aria-hidden="true"></i> Light</span></label>
+                                <label class="settings-theme-option"><input type="radio" name="theme" value="dark" {% if user_settings.theme == 'dark' %}checked{% endif %}><span><i class="fas fa-moon" aria-hidden="true"></i> Dark</span></label>
+                            </fieldset>
+                            <p class="settings-theme-status" data-theme-status role="status" aria-live="polite">Your theme is saved automatically.</p>
+                            <noscript><button class="settings-button settings-button-primary" type="submit">Save appearance</button></noscript>
+                        </form>
+                    </section>
+                </div>
+
+                <aside class="settings-aside" aria-label="Account and session details">
+                    <section class="settings-panel settings-account-panel" aria-labelledby="account-heading">
+                        <div class="settings-panel-heading">
+                            <span class="settings-panel-icon"><i class="fas fa-building-columns" aria-hidden="true"></i></span>
+                            <div><h2 id="account-heading">Account details</h2><p>Your linked banking profile.</p></div>
+                        </div>
+                        <dl class="settings-detail-list">
+                            <div><dt>Account number</dt><dd>{% if account and account.account_number %}•••• {{ account.account_number[-4:] }}{% else %}Not available{% endif %}</dd></div>
+                            <div><dt>Account type</dt><dd>{{ account.account_type if account and account.account_type else 'Not available' }}</dd></div>
+                            <div><dt>IFSC code</dt><dd>{{ account.ifsc_code if account and account.ifsc_code else 'Not available' }}</dd></div>
+                            <div><dt>Branch</dt><dd>{{ account.branch_name if account and account.branch_name else 'Not available' }}</dd></div>
+                            <div><dt>Account status</dt><dd><span class="settings-status"><span class="settings-status-dot"></span>{{ account.status if account and account.status else ('Active' if user.is_active else 'Inactive') }}</span></dd></div>
+                        </dl>
+                        <a class="settings-account-link" href="{{ url_for('account') }}">View account <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </section>
+
+                    <section class="settings-panel settings-session-panel" aria-labelledby="session-heading">
+                        <div class="settings-panel-heading">
+                            <span class="settings-panel-icon settings-icon-blue"><i class="fas fa-laptop" aria-hidden="true"></i></span>
+                            <div><h2 id="session-heading">Sign-in activity</h2><p>Recent access to your profile.</p></div>
+                        </div>
+                        <div class="settings-last-login">
+                            <span class="settings-login-indicator" aria-hidden="true"><i class="fas fa-clock"></i></span>
+                            <span><small>Last login</small><strong>{{ user.last_login.strftime('%d %b %Y, %I:%M %p') if user.last_login else 'Not available' }}</strong></span>
+                        </div>
+                        <div class="settings-session-note"><i class="fas fa-circle-info" aria-hidden="true"></i><p>Signing out of all sessions is unavailable. SecureBank does not currently support session revocation.</p></div>
+                        <a class="settings-signout-link" href="{{ url_for('logout') }}"><i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i> Sign out of this session</a>
+                    </section>
+                </aside>
+            </div>
+
+            <footer class="settings-footer">
+                <span><i class="fas fa-shield-alt" aria-hidden="true"></i> SecureBank settings</span>
+                <span>Account preferences are saved securely.</span>
+            </footer>
+        </main>
+    </div>
+    <script defer src="{{ url_for('static', filename='js/global-loader.js') }}"></script>
+</body>
+</html>

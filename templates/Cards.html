@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Debit &amp; Credit Cards</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <style>
+        .cards-layout {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 28px;
+            align-items: flex-start;
+        }
+        .virtual-card {
+            background: linear-gradient(135deg, #080808 0%, #D41514 60%, #A80F0F 100%);
+            border-radius: var(--radius-xl);
+            padding: 26px 28px;
+            color: #FFFFFF;
+            box-shadow: 0 16px 36px rgba(15, 118, 68, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            position: relative;
+            overflow: hidden;
+            height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .virtual-card::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .card-brand-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-chip {
+            width: 44px;
+            height: 32px;
+            background: linear-gradient(135deg, #D4AF37, #FFD700, #AA771C);
+            border-radius: 6px;
+            position: relative;
+        }
+        .card-number-display {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.35rem;
+            letter-spacing: 2px;
+            font-weight: 700;
+            color: #FFFFFF;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+        }
+        .card-footer-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        .card-holder-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+        }
+        .card-holder-val {
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .card-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+            background: var(--bg-white);
+            transition: var(--transition);
+        }
+        .card-item-row:hover {
+            border-color: var(--primary-green);
+        }
+        @media (max-width: 900px) {
+            .cards-layout { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body data-theme="{{ current_theme }}">
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" aria-label="Main navigation">
+        <div class="sidebar-brand">
+            <i class="fas fa-university"></i>
+            <div>
+                <span>SecureBank</span>
+                <small>Retail Banking</small>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('account') }}"><i class="fas fa-user-circle"></i> My Account</a></li>
+                <li><a href="{{ url_for('withdraw') }}"><i class="fas fa-arrow-up"></i> Withdraw</a></li>
+                <li><a href="{{ url_for('transfer') }}"><i class="fas fa-exchange-alt"></i> Transfer Money</a></li>
+                <li><a href="{{ url_for('transactions') }}"><i class="fas fa-receipt"></i> Transactions</a></li>
+                <li><a href="{{ url_for('loans') }}"><i class="fas fa-hand-holding-usd"></i> Loans</a></li>
+                <li class="active"><a href="{{ url_for('cards') }}"><i class="fas fa-credit-card"></i> Cards</a></li>
+                <li><a href="{{ url_for('statements') }}"><i class="fas fa-file-invoice"></i> Statements</a></li>
+                <li><a href="{{ url_for('profile') }}"><i class="fas fa-id-badge"></i> Profile</a></li>
+                <li><a href="{{ url_for('settings') }}"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="{{ url_for('support') }}"><i class="fas fa-life-ring"></i> Support</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <ul>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1>Cards &amp; Digital Payments</h1>
+            </div>
+            <div class="topbar-right">
+                <button class="btn btn-primary btn-sm" onclick="document.getElementById('apply-card-modal').style.display='flex'">
+                    <i class="fas fa-plus"></i> Apply for Card
+                </button>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name={{ user.full_name|urlencode }}&background=D41514&color=fff&size=40" alt="{{ user.full_name }}">
+                    <span class="user-name">{{ user.full_name }}</span>
+                </div>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <i class="fas fa-info-circle"></i> {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="cards-layout">
+            <!-- LEFT: CARD VISUAL PREVIEW & QUICK TOGGLE -->
+            <div>
+                {% set main_card = cards[0] if cards else None %}
+                {% if main_card %}
+                <div class="virtual-card">
+                    <div class="card-brand-row">
+                        <span style="font-weight: 800; font-size: 1.1rem; letter-spacing: 1px;"><i class="fas fa-shield-alt"></i> SECUREBANK</span>
+                        <span style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">{{ main_card.card_type }} CARD</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                        <div class="card-chip"></div>
+                        <i class="fas fa-wifi" style="transform: rotate(90deg); font-size: 1.1rem; opacity: 0.8;"></i>
+                    </div>
+                    <div class="card-number-display">
+                        {{ main_card.card_number }}
+                    </div>
+                    <div class="card-footer-row">
+                        <div>
+                            <div class="card-holder-label">Card Holder</div>
+                            <div class="card-holder-val">{{ main_card.card_holder_name }}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="card-holder-label">Expires</div>
+                            <div class="card-holder-val">{{ '%02d'|format(main_card.expiry_month) }}/{{ main_card.expiry_year % 100 }}</div>
+                        </div>
+                        <div style="font-size: 1.25rem; font-weight: 800; font-style: italic;">
+                            {{ main_card.card_network }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD STATUS & SECURITY CONTROLS -->
+                <div class="card" style="margin-top: 20px;">
+                    <h4 style="margin-bottom: 14px;"><i class="fas fa-shield-alt"></i> Security Controls</h4>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">
+                        <div>
+                            <strong>Card Status</strong>
+                            <p style="font-size: 0.8rem; margin: 0;">Temporarily lock or activate your card</p>
+                        </div>
+                        <form method="POST" action="{{ url_for('cards') }}">
+                            <input type="hidden" name="action" value="toggle_status">
+                            <input type="hidden" name="card_id" value="{{ main_card.id }}">
+                            <button type="submit" class="btn btn-sm {% if main_card.status == 'Active' %}btn-danger{% else %}btn-primary{% endif %}">
+                                {% if main_card.status == 'Active' %}
+                                <i class="fas fa-ban"></i> Lock Card
+                                {% else %}
+                                <i class="fas fa-unlock"></i> Unlock Card
+                                {% endif %}
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Update Limit Form -->
+                    <form method="POST" action="{{ url_for('cards') }}" style="margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">
+                        <input type="hidden" name="action" value="update_limit">
+                        <input type="hidden" name="card_id" value="{{ main_card.id }}">
+                        <label style="font-size: 0.85rem;">Daily Spending Limit (₹)</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="number" name="daily_limit" min="1000" max="500000" step="1000" value="{{ '{:.0f}'.format(main_card.daily_limit) }}" required>
+                            <button type="submit" class="btn btn-sm btn-outline">Update</button>
+                        </div>
+                    </form>
+
+                    <!-- Change PIN Form -->
+                    <form method="POST" action="{{ url_for('cards') }}">
+                        <input type="hidden" name="action" value="change_pin">
+                        <input type="hidden" name="card_id" value="{{ main_card.id }}">
+                        <label style="font-size: 0.85rem;">Change 4-Digit ATM PIN</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="password" name="new_pin" maxlength="4" pattern="[0-9]{4}" placeholder="4-digit PIN" required>
+                            <button type="submit" class="btn btn-sm btn-outline">Set PIN</button>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- RIGHT: ALL CARDS LIST -->
+            <div>
+                <section class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+                        <h3><i class="fas fa-wallet"></i> Issued Cards</h3>
+                        <span class="badge badge-success">{{ cards|length }} Active</span>
+                    </div>
+
+                    {% for card in cards %}
+                    <div class="card-item-row">
+                        <div style="display: flex; align-items: center; gap: 14px;">
+                            <i class="fas fa-credit-card" style="font-size: 1.8rem; color: var(--primary-green);"></i>
+                            <div>
+                                <strong style="font-size: 0.95rem;">{{ card.card_network }} {{ card.card_type }} Card</strong>
+                                <div style="font-size: 0.85rem; color: var(--text-muted); font-family: monospace;">
+                                    **** **** **** {{ card.card_number[-4:] }}
+                                </div>
+                                <small style="font-size: 0.75rem; color: var(--text-light);">Exp: {{ '%02d'|format(card.expiry_month) }}/{{ card.expiry_year % 100 }} | Limit: ₹{{ '{:,.0f}'.format(card.daily_limit) }}</small>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span class="badge {% if card.status == 'Active' %}badge-success{% else %}badge-danger{% endif %}">
+                                {{ card.status }}
+                            </span>
+                            <form method="POST" action="{{ url_for('cards') }}">
+                                <input type="hidden" name="action" value="toggle_status">
+                                <input type="hidden" name="card_id" value="{{ card.id }}">
+                                <button type="submit" class="btn btn-sm btn-outline" title="Toggle Lock">
+                                    <i class="fas fa-power-off"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p style="text-align: center; color: var(--text-muted); padding: 24px;">No cards found. Click "Apply for Card" above.</p>
+                    {% endfor %}
+                </section>
+
+                <div class="card" style="margin-top: 20px;">
+                    <h4><i class="fas fa-info-circle"></i> Digital Card Benefits</h4>
+                    <ul style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.8; margin-top: 10px; padding-left: 18px;">
+                        <li>Zero liability on unauthorized fraudulent transactions</li>
+                        <li>Instant contactless payment with daily customizable limit</li>
+                        <li>Real-time lock and unlock controls directly from this portal</li>
+                        <li>Global acceptance at over 30 million merchant outlets &amp; ATMs</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- APPLY MODAL -->
+    <div class="modal-overlay" id="apply-card-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-credit-card"></i> Apply for a New Card</h3>
+                <button class="modal-close" onclick="document.getElementById('apply-card-modal').style.display='none'">&times;</button>
+            </div>
+            <form method="POST" action="{{ url_for('cards') }}">
+                <input type="hidden" name="action" value="apply">
+                <div class="form-group">
+                    <label for="apply-card-type">Card Category</label>
+                    <select id="apply-card-type" name="card_type" required>
+                        <option value="Debit">Debit Card (Linked to Savings Account)</option>
+                        <option value="Credit">Credit Card (Pre-approved limit ₹75,000)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="apply-card-network">Card Payment Network</label>
+                    <select id="apply-card-network" name="card_network" required>
+                        <option value="Visa">Visa Signature</option>
+                        <option value="Mastercard">Mastercard World</option>
+                        <option value="RuPay">RuPay Platinum</option>
+                    </select>
+                </div>
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;"><i class="fas fa-check"></i> Issue Card Instantly</button>
+                    <button type="button" class="btn btn-outline" onclick="document.getElementById('apply-card-modal').style.display='none'">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script defer src="{{ url_for('static', filename='js/global-loader.js') }}"></script>
+</body>
+</html>

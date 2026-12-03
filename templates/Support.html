@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Support</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body data-theme="{{ current_theme }}">
+    <aside class="sidebar" aria-label="Main navigation">
+        <div class="sidebar-brand"><i class="fas fa-shield-alt" aria-hidden="true"></i><span>SecureBank</span></div>
+        <nav class="sidebar-nav" aria-label="Customer navigation">
+            <ul>
+                <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('account') }}"><i class="fas fa-user-circle"></i> My Account</a></li>
+                <li><a href="{{ url_for('withdraw') }}"><i class="fas fa-arrow-up"></i> Withdraw</a></li>
+                <li><a href="{{ url_for('transfer') }}"><i class="fas fa-exchange-alt"></i> Transfer Money</a></li>
+                <li><a href="{{ url_for('transactions') }}"><i class="fas fa-receipt"></i> Transactions</a></li>
+                <li><a href="{{ url_for('cards') }}"><i class="fas fa-credit-card"></i> Cards</a></li>
+                <li><a href="{{ url_for('loans') }}"><i class="fas fa-hand-holding-usd"></i> Loans</a></li>
+                <li><a href="{{ url_for('statements') }}"><i class="fas fa-file-invoice"></i> Statements</a></li>
+                <li><a href="{{ url_for('profile') }}"><i class="fas fa-id-badge"></i> Profile</a></li>
+                <li><a href="{{ url_for('settings') }}"><i class="fas fa-cog"></i> Settings</a></li>
+                <li class="active"><a href="{{ url_for('support') }}" aria-current="page"><i class="fas fa-question-circle"></i> Support</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer"><ul><li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li></ul></div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left"><h1>Support</h1></div>
+            <div class="topbar-right"><span class="user-name">{{ user.full_name }}</span></div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="support-flashes" aria-live="polite">
+                    {% for category, message in messages %}<div class="alert alert-{{ category }}" role="status">{{ message }}</div>{% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="support-page-header">
+            <div><span class="support-kicker">Customer care</span><h2>How can we help?</h2><p>Send a request to the SecureBank support team and follow its progress here.</p></div>
+            <span class="support-status">{{ account.account_type if account else 'Banking account' }}</span>
+        </section>
+
+        <div class="support-columns">
+            <section class="support-panel" aria-labelledby="new-ticket-heading">
+                <h2 id="new-ticket-heading">Create a support request</h2>
+                <form class="support-form" method="post" action="{{ url_for('support') }}">
+                    <label>Subject<input type="text" name="subject" maxlength="200" required></label>
+                    <label>Category
+                        <select name="category">
+                            <option>General</option><option>Account</option><option>Transaction</option><option>Cards</option><option>Loan</option><option>Security</option>
+                        </select>
+                    </label>
+                    <label>Priority
+                        <select name="priority"><option>Low</option><option selected>Medium</option><option>High</option><option>Urgent</option></select>
+                    </label>
+                    <label>Message<textarea name="message" rows="6" maxlength="5000" required></textarea></label>
+                    <button class="btn btn-primary" type="submit"><i class="fas fa-paper-plane" aria-hidden="true"></i> Submit request</button>
+                </form>
+            </section>
+
+            <section class="support-panel" aria-labelledby="ticket-list-heading">
+                <h2 id="ticket-list-heading">Your requests</h2>
+                {% if tickets %}
+                    <div class="support-ticket-list">
+                        {% for ticket in tickets %}
+                            <article class="support-ticket">
+                                <div class="support-ticket-heading">
+                                    <div><h3>{{ ticket.subject }}</h3><span class="support-ticket-meta"><span>{{ ticket.ticket_reference }}</span><span>{{ ticket.category }}</span><span>{{ ticket.created_at.strftime('%d %b %Y, %I:%M %p') }}</span></span></div>
+                                    <span class="support-status support-status-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span>
+                                </div>
+                                <p class="support-ticket-message">{{ ticket.message }}</p>
+                                {% if ticket.admin_reply %}<div class="support-reply"><strong>Support response</strong>{{ ticket.admin_reply }}</div>{% endif %}
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="support-empty-state"><i class="fas fa-inbox" aria-hidden="true"></i><p>You have not submitted a support request yet.</p></div>
+                {% endif %}
+            </section>
+        </div>
+    </main>
+    <script defer src="{{ url_for('static', filename='js/global-loader.js') }}"></script>
+</body>
+</html>

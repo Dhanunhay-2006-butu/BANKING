@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Dashboard</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- separate CSS: dashboard.css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/User Dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body data-theme="{{ current_theme }}">
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" aria-label="Main navigation">
+        <div class="sidebar-brand">
+            <i class="fas fa-shield-alt"></i>
+            <span>SecureBank</span>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li class="active"><a href="{{ url_for('dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('account') }}"><i class="fas fa-user-circle"></i> My Account</a></li>
+                {% if user.is_admin %}<li><a href="{{ url_for('deposit') }}"><i class="fas fa-arrow-down"></i> Deposit</a></li>{% endif %}
+                <li><a href="{{ url_for('withdraw') }}"><i class="fas fa-arrow-up"></i> Withdraw</a></li>
+                <li><a href="{{ url_for('transfer') }}"><i class="fas fa-exchange-alt"></i> Transfer Money</a></li>
+                <li><a href="{{ url_for('transactions') }}"><i class="fas fa-receipt"></i> Transactions</a></li>
+                <li><a href="{{ url_for('cards') }}"><i class="fas fa-credit-card"></i> Cards</a></li>
+                <li><a href="{{ url_for('loans') }}"><i class="fas fa-hand-holding-usd"></i> Loans</a></li>
+                <li><a href="{{ url_for('statements') }}"><i class="fas fa-file-invoice"></i> Statements</a></li>
+                <li><a href="{{ url_for('support') }}"><i class="fas fa-headset"></i> Support</a></li>
+                <li><a href="{{ url_for('profile') }}"><i class="fas fa-id-badge"></i> Profile</a></li>
+                <li><a href="{{ url_for('settings') }}"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <ul>
+                <li><a href="{{ url_for('support') }}"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+        <!-- TOP NAVBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1>Dashboard</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                <button class="icon-btn" aria-label="Notifications"><i class="fas fa-bell"></i></button>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name={{ user.full_name|urlencode }}&background=D41514&color=fff&size=40" alt="{{ user.full_name }}">
+                    <span class="user-name">{{ user.full_name }}</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome-section">
+            <div>
+                <h2>Welcome back, {{ user.full_name }}!</h2>
+                <p>Here's your financial overview for today.</p>
+            </div>
+            <div class="date-badge">
+                <i class="fas fa-calendar-alt"></i>
+                {{ now.strftime('%d %B %Y') }}
+            </div>
+        </section>
+
+        <!-- ===== MAIN BALANCE CARD ===== -->
+        <section class="balance-card">
+            <div class="balance-top">
+                <span class="balance-label"><i class="fas fa-wallet"></i> Available Balance</span>
+                {% if balance_unlocked %}
+                <button type="button" class="eye-btn" id="balance-visibility-toggle" aria-label="Hide balance">
+                    <i class="fas fa-eye"></i>
+                </button>
+                {% else %}
+                <a class="eye-btn" href="{{ url_for('confirm_password', next='dashboard') }}" aria-label="Enter password to view balance">
+                    <i class="fas fa-eye"></i>
+                </a>
+                {% endif %}
+            </div>
+            <div class="balance-amount" id="dashboard-balance">
+                {% if balance_unlocked %}₹{{ '{:,.2f}'.format(user.balance) }}{% else %}Hidden{% endif %}
+            </div>
+            <div class="balance-details">
+                <span><i class="fas fa-university"></i> Savings Account</span>
+                <span><i class="fas fa-credit-card"></i> **** {{ user.account_number[-4:] }}</span>
+                <span class="status-badge"><i class="fas fa-circle"></i> {{ 'Active' if user.is_active else 'Inactive' }}</span>
+            </div>
+        </section>
+
+        <!-- ===== QUICK ACTIONS ===== -->
+        <section class="quick-actions">
+            {% if user.is_admin %}<div class="action-card">
+                <i class="fas fa-arrow-down"></i>
+                <h3>Deposit Money</h3>
+                <p>Add funds to your account</p>
+                <a href="{{ url_for('deposit') }}"><i class="fas fa-arrow-right"></i></a>
+            </div>{% endif %}
+            <div class="action-card">
+                <i class="fas fa-arrow-up"></i>
+                <h3>Withdraw Money</h3>
+                <p>Cash out securely</p>
+                <a href="{{ url_for('withdraw') }}"><i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="action-card">
+                <i class="fas fa-exchange-alt"></i>
+                <h3>Transfer Money</h3>
+                <p>Send to others</p>
+                <a href="{{ url_for('transfer') }}"><i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="action-card">
+                <i class="fas fa-receipt"></i>
+                <h3>View Transactions</h3>
+                <p>See all activity</p>
+                <a href="{{ url_for('transactions') }}"><i class="fas fa-arrow-right"></i></a>
+            </div>
+        </section>
+
+        <!-- ===== FINANCIAL SUMMARY ===== -->
+        <section class="summary-grid">
+            <div class="summary-card">
+                <span class="summary-label">Available Balance</span>
+                <span class="summary-value">
+                    {% if balance_unlocked %}₹{{ '{:,.2f}'.format(user.balance) }}{% else %}••••••{% endif %}
+                </span>
+                <span class="summary-trend positive">Current balance</span>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Total Deposits</span>
+                <span class="summary-value">₹{{ '{:,.2f}'.format(total_deposits) }}</span>
+                <span class="summary-trend positive">Total deposits</span>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Total Withdrawals</span>
+                <span class="summary-value">₹{{ '{:,.2f}'.format(total_withdrawals) }}</span>
+                <span class="summary-trend negative">Total withdrawals</span>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Total Transfers</span>
+                <span class="summary-value">₹{{ '{:,.2f}'.format(total_transfers) }}</span>
+                <span class="summary-trend positive">Total transfers</span>
+            </div>
+        </section>
+
+        <!-- ===== RECENT TRANSACTIONS ===== -->
+        <div class="two-col-grid dashboard-transactions-grid">
+            <!-- Recent Transactions -->
+            <section class="transactions-card">
+                <div class="transactions-header">
+                    <h3><i class="fas fa-clock"></i> Recent Transactions</h3>
+                    <a href="{{ url_for('transactions') }}" class="view-all">View All</a>
+                </div>
+                <ul class="transaction-list">
+                    {% for transaction in transactions %}
+                    <li>
+                        <i class="fas fa-{{ 'arrow-down' if transaction.transaction_type == 'deposit' else 'arrow-up' if transaction.transaction_type == 'withdraw' else 'exchange-alt' }} tx-icon {{ transaction.transaction_type }}"></i>
+                        <div class="tx-info">
+                            <span class="tx-name">{{ transaction.description or transaction.transaction_type|title }}</span>
+                            <span class="tx-date">{{ transaction.created_at.strftime('%d %b %Y') }}</span>
+                        </div>
+                        <span class="tx-amount {{ 'positive' if transaction.transaction_type == 'deposit' else 'negative' }}">{{ '+' if transaction.transaction_type == 'deposit' else '-' }}₹{{ '{:,.2f}'.format(transaction.amount) }}</span>
+                        <span class="tx-status success">{{ transaction.status|title }}</span>
+                    </li>
+                    {% else %}
+                    <li><span class="tx-info"><span class="tx-name">No transactions yet</span></span></li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </div>
+
+        <!-- ===== 3-COLUMN: Account Summary + Quick Transfer + Security ===== -->
+        <div class="three-col-grid">
+            <!-- Account Summary -->
+            <section class="account-summary card">
+                <h3><i class="fas fa-user-circle"></i> Account Summary</h3>
+                <div class="summary-item">
+                    <span class="label">Account Holder</span>
+                    <span class="value">{{ user.full_name }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Account Number</span>
+                    <span class="value">**** **** {{ user.account_number[-4:] }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Account Type</span>
+                    <span class="value">{{ account.account_type }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">IFSC Code</span>
+                    <span class="value">{{ account.ifsc_code }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Branch</span>
+                    <span class="value">{{ account.branch_name }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Account Status</span>
+                    <span class="value status-active"><i class="fas fa-circle"></i> {{ account.status }}</span>
+                </div>
+                <a href="{{ url_for('account') }}" class="btn-outline-small">View Account Details</a>
+            </section>
+
+            <!-- Quick Transfer with Limit -->
+            <section class="quick-transfer card">
+                <h3><i class="fas fa-paper-plane"></i> Quick Transfer</h3>
+                
+                <!-- ✅ NEW: Transfer Limit Banner in Quick Transfer -->
+                <div class="quick-limit-banner">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Max: <strong>₹{{ '{:,.2f}'.format(MAX_TRANSFER_LIMIT) }}</strong> per transaction</span>
+                </div>
+
+                <form class="transfer-form" action="{{ url_for('transfer') }}" method="post" id="quick-transfer-form" data-max-limit="{{ MAX_TRANSFER_LIMIT | default(100000) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <div class="form-group">
+                        <label for="quick-recipient-account">Recipient Account Number</label>
+                        <input type="text" id="quick-recipient-account" name="recipient-account" placeholder="Enter account number" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="quick-transfer-amount">Amount <span style="color: #8a9abb; font-weight: 400; font-size: 0.75rem;">(Max ₹{{ '{:,.0f}'.format(MAX_TRANSFER_LIMIT) }})</span></label>
+                        <input type="number" id="quick-transfer-amount" name="transfer-amount" 
+                               min="1" max="{{ MAX_TRANSFER_LIMIT }}" 
+                               step="100" placeholder="Enter amount" required>
+                    </div>
+                    <!-- ✅ NEW: Quick amount buttons in dashboard -->
+                    <div class="quick-amounts-dashboard">
+                        <button type="button" class="quick-dash-btn" data-amount="500">₹500</button>
+                        <button type="button" class="quick-dash-btn" data-amount="1000">₹1K</button>
+                        <button type="button" class="quick-dash-btn" data-amount="5000">₹5K</button>
+                        <button type="button" class="quick-dash-btn" data-amount="10000">₹10K</button>
+                    </div>
+                    <!-- ✅ NEW: Amount warning for dashboard -->
+                    <div id="dash-amount-warning" style="display: none; color: #D9363E; font-size: 0.8rem; margin: 6px 0;">
+                        <i class="fas fa-exclamation-circle"></i> Exceeds max limit of ₹{{ '{:,.0f}'.format(MAX_TRANSFER_LIMIT) }}
+                    </div>
+                    <div class="form-group">
+                        <label for="quick-transfer-password">Account Password</label>
+                        <input type="password" id="quick-transfer-password" name="password" autocomplete="current-password"
+                               placeholder="Enter password to authorize transfer" required>
+                    </div>
+                    <button type="submit" class="btn-primary-small" id="dash-transfer-btn">Transfer Money</button>
+                    <p class="transfer-security"><i class="fas fa-lock"></i> Your transaction is protected.</p>
+                </form>
+            </section>
+
+            <!-- Security Status -->
+            <section class="security-status card">
+                <h3><i class="fas fa-shield-alt"></i> Security Status</h3>
+                <div class="security-item">
+                    <span><i class="fas fa-shield-alt"></i> Account Security</span>
+                    <span class="status-protected">Protected</span>
+                </div>
+                <div class="security-item">
+                    <span><i class="fas fa-lock"></i> Login Security</span>
+                    <span class="status-active">Active</span>
+                </div>
+                <div class="security-item">
+                    <span><i class="fas fa-clock"></i> Last Login</span>
+                    <span class="status-info">{{ user.last_login.strftime('%d %b %Y, %I:%M %p') if user.last_login else 'Never logged in' }}</span>
+                </div>
+                <!-- ✅ NEW: Transfer Limit Info -->
+                <div class="security-item" style="border-top: 1px solid var(--border-color); margin-top: 8px; padding-top: 12px;">
+                    <span><i class="fas fa-exchange-alt"></i> Max Transfer</span>
+                    <span class="status-info" style="font-weight: 700; color: #E65100;">₹{{ '{:,.2f}'.format(MAX_TRANSFER_LIMIT) }}</span>
+                </div>
+            </section>
+        </div>
+
+        <!-- ===== NOTIFICATIONS + SUPPORT ===== -->
+        <div class="two-col-grid bottom-grid">
+            <!-- Notifications -->
+            <section class="notifications card">
+                <h3><i class="fas fa-bell"></i> Notifications</h3>
+                <ul class="notification-list">
+                    <li>
+                        <i class="fas fa-arrow-down notif-icon deposit"></i>
+                        <span>Deposit of ₹5,000 completed</span>
+                        <span class="notif-time">Today, 10:30 AM</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-exchange-alt notif-icon transfer"></i>
+                        <span>Transfer of ₹2,000 completed</span>
+                        <span class="notif-time">Yesterday, 4:20 PM</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-edit notif-icon update"></i>
+                        <span>Account details updated</span>
+                        <span class="notif-time">22 Aug, 9:15 AM</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-sign-in-alt notif-icon login"></i>
+                        <span>New login detected</span>
+                        <span class="notif-time">21 Aug, 11:05 PM</span>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Support Card -->
+            <section class="support-card card">
+                <h3><i class="fas fa-life-ring"></i> Need Help?</h3>
+                <p>Our support team is ready to assist you.</p>
+                <div class="support-buttons">
+                    <a href="{{ url_for('support') }}" class="btn-support-primary">Contact Support</a>
+                    <a href="{{ url_for('support') }}" class="btn-support-secondary">Help Center</a>
+                </div>
+            </section>
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <footer class="footer">
+            <p>© 2026 SecureBank. All Rights Reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms & Conditions</a>
+                <a href="#">Help Center</a>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ===== JAVASCRIPT FOR DASHBOARD TRANSFER ===== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const balanceToggle = document.getElementById('balance-visibility-toggle');
+            const balanceAmount = document.getElementById('dashboard-balance');
+            if (balanceToggle && balanceAmount) {
+                const visibleBalance = balanceAmount.textContent.trim();
+                balanceToggle.addEventListener('click', function() {
+                    const isVisible = balanceToggle.getAttribute('aria-label') === 'Hide balance';
+                    balanceAmount.textContent = isVisible ? 'Hidden' : visibleBalance;
+                    balanceToggle.setAttribute('aria-label', isVisible ? 'Show balance' : 'Hide balance');
+                    balanceToggle.innerHTML = `<i class="fas fa-eye${isVisible ? '-slash' : ''}"></i>`;
+                });
+            }
+
+            const MAX_LIMIT = parseFloat(document.getElementById('quick-transfer-form').getAttribute('data-max-limit')) || 100000;
+            const amountInput = document.getElementById('quick-transfer-amount');
+            const warningEl = document.getElementById('dash-amount-warning');
+            const transferBtn = document.getElementById('dash-transfer-btn');
+            const form = document.getElementById('quick-transfer-form');
+
+            // Real-time validation
+            amountInput.addEventListener('input', function() {
+                const value = parseFloat(this.value) || 0;
+                
+                if (value > MAX_LIMIT) {
+                    warningEl.style.display = 'block';
+                    this.style.borderColor = '#D9363E';
+                    transferBtn.disabled = true;
+                    transferBtn.style.opacity = '0.5';
+                    transferBtn.style.cursor = 'not-allowed';
+                } else {
+                    warningEl.style.display = 'none';
+                    this.style.borderColor = '';
+                    transferBtn.disabled = false;
+                    transferBtn.style.opacity = '1';
+                    transferBtn.style.cursor = 'pointer';
+                }
+            });
+
+            // Quick amount buttons
+            document.querySelectorAll('.quick-dash-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const amount = parseInt(this.dataset.amount);
+                    amountInput.value = amount;
+                    amountInput.dispatchEvent(new Event('input'));
+                    
+                    // Highlight active button
+                    document.querySelectorAll('.quick-dash-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Form submit validation
+            form.addEventListener('submit', function(e) {
+                const amount = parseFloat(amountInput.value) || 0;
+                const recipient = document.getElementById('quick-recipient-account').value.trim();
+                
+                if (amount <= 0) {
+                    e.preventDefault();
+                    alert('Please enter a valid amount.');
+                    return false;
+                }
+                
+                if (amount > MAX_LIMIT) {
+                    e.preventDefault();
+                    alert(`Maximum transfer limit is ₹${MAX_LIMIT.toLocaleString('en-IN')}. Please enter a smaller amount.`);
+                    return false;
+                }
+                
+                if (!recipient) {
+                    e.preventDefault();
+                    alert('Please enter a recipient account number.');
+                    return false;
+                }
+            });
+        });
+    </script>
+    <script defer src="{{ url_for('static', filename='js/global-loader.js') }}"></script>
+</body>
+</html>

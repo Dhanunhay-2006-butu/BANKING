@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Transfer Confirmation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/Transfer Confirmation Page.css') }}">
+    <style>
+        .confirmation-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+            padding: 20px;
+        }
+        .confirmation-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 50px 45px;
+            max-width: 600px;
+            width: 100%;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-hover);
+            text-align: center;
+        }
+        .success-icon {
+            font-size: 4.5rem;
+            color: var(--success-green);
+            background: #e4f5ed;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+        .confirmation-card h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+        .confirmation-card .subtitle {
+            color: #5a6a8a;
+            font-size: 1rem;
+            margin-bottom: 24px;
+        }
+        .transaction-details-box {
+            background: var(--light-blue);
+            border-radius: var(--radius-sm);
+            padding: 20px 24px;
+            text-align: left;
+            margin-bottom: 24px;
+            border-left: 4px solid var(--primary-blue);
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.95rem;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            color: #5a6a8a;
+        }
+        .detail-value {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        .detail-value.amount {
+            color: var(--error-red);
+            font-size: 1.1rem;
+        }
+        .detail-value.transaction-id {
+            color: var(--primary-blue);
+            font-weight: 700;
+        }
+        .status-badge-success {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 16px;
+            background: #e4f5ed;
+            color: var(--success-green);
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .status-badge-success i {
+            font-size: 0.5rem;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .btn-primary {
+            padding: 12px 32px;
+            background: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary:hover {
+            background: var(--dark-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(15,91,255,0.2);
+        }
+        .btn-secondary {
+            padding: 12px 32px;
+            background: var(--white);
+            color: var(--primary-blue);
+            border: 2px solid var(--border-color);
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-secondary:hover {
+            border-color: var(--primary-blue);
+            background: var(--light-blue);
+        }
+        .security-note {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: #5a6a8a;
+            background: #fafcfd;
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+        .security-note i {
+            color: var(--success-green);
+        }
+        .whatsapp-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            background: #25D366;
+            color: white;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: var(--transition);
+            margin-top: 10px;
+        }
+        .whatsapp-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(37, 211, 102, 0.3);
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body data-theme="{{ current_theme }}">
+    <aside class="sidebar" aria-label="Main navigation">
+        <div class="sidebar-brand">
+            <i class="fas fa-shield-alt"></i>
+            <span>SecureBank</span>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('account') }}"><i class="fas fa-user-circle"></i> My Account</a></li>
+                {% if user.is_admin %}<li><a href="{{ url_for('deposit') }}"><i class="fas fa-arrow-down"></i> Deposit</a></li>{% endif %}
+                <li><a href="{{ url_for('withdraw') }}"><i class="fas fa-arrow-up"></i> Withdraw</a></li>
+                <li class="active"><a href="{{ url_for('transfer') }}"><i class="fas fa-exchange-alt"></i> Transfer Money</a></li>
+                <li><a href="{{ url_for('transactions') }}"><i class="fas fa-receipt"></i> Transactions</a></li>
+                <li><a href="{{ url_for('cards') }}"><i class="fas fa-credit-card"></i> Cards</a></li>
+                <li><a href="{{ url_for('loans') }}"><i class="fas fa-hand-holding-usd"></i> Loans</a></li>
+                <li><a href="{{ url_for('statements') }}"><i class="fas fa-file-invoice"></i> Statements</a></li>
+                <li><a href="{{ url_for('profile') }}"><i class="fas fa-id-badge"></i> Profile</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <ul>
+                <li><a href="{{ url_for('support') }}"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1>Transfer Confirmation</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                <button class="icon-btn" aria-label="Notifications"><i class="fas fa-bell"></i></button>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name={{ user.full_name|urlencode }}&background=D41514&color=fff&size=40" alt="{{ user.full_name }}">
+                    <span class="user-name">{{ user.full_name }}</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </header>
+
+        <div class="confirmation-wrapper">
+            <div class="confirmation-card">
+                <div class="success-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                
+                <h2>Transfer Successful!</h2>
+                <p class="subtitle">Your money has been transferred successfully.</p>
+                
+                <div class="status-badge-success">
+                    <i class="fas fa-circle"></i> Transaction Completed
+                </div>
+
+                <div class="transaction-details-box">
+                    <div class="detail-row">
+                        <span class="detail-label">Transaction ID</span>
+                        <span class="detail-value transaction-id">{{ transaction.transaction_reference }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Amount</span>
+                        <span class="detail-value amount">₹{{ "%.2f"|format(transaction.amount) }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">From</span>
+                        <span class="detail-value">{{ transaction.sender_name }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">To</span>
+                        <span class="detail-value">{{ transaction.recipient_name }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Recipient Account</span>
+                        <span class="detail-value">{{ transaction.recipient_account }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Transfer Type</span>
+                        <span class="detail-value">{{ transaction.transfer_type.upper() }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Description</span>
+                        <span class="detail-value">{{ transaction.description }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Date & Time</span>
+                        <span class="detail-value">{{ transaction.timestamp }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">New Balance</span>
+                        <span class="detail-value" style="color: var(--success-green); font-weight: 700;">
+                            ₹{{ "%.2f"|format(transaction.sender_balance) }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <a href="{{ url_for('transfer') }}" class="btn-primary">
+                        <i class="fas fa-exchange-alt"></i> New Transfer
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn-secondary">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                    <a href="{{ url_for('transactions') }}" class="btn-secondary">
+                        <i class="fas fa-receipt"></i> View All Transactions
+                    </a>
+                </div>
+
+                <div style="margin-top: 16px;">
+                    <a href="https://api.whatsapp.com/send?text=Transaction%20Successful!%0AID%3A%20{{ transaction.transaction_reference }}%0AAmount%3A%20₹{{ '%.2f'|format(transaction.amount) }}%0ARecipient%3A%20{{ transaction.recipient_name }}%0ADate%3A%20{{ transaction.timestamp }}%0ABank%3A%20SecureBank%0AThank%20you%20for%20banking%20with%20us!" 
+                       target="_blank" 
+                       class="whatsapp-btn">
+                        <i class="fab fa-whatsapp"></i> Share on WhatsApp
+                    </a>
+                </div>
+
+                <div class="security-note">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Your transaction is securely recorded and protected.</span>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>© 2026 SecureBank. All Rights Reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms & Conditions</a>
+                <a href="#">Help Center</a>
+            </div>
+        </footer>
+    </main>
+    <script defer src="{{ url_for('static', filename='js/global-loader.js') }}"></script>
+</body>
+</html>

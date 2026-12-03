@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Admin Cards Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body data-theme="{{ current_theme }}">
+    <!-- ===== ADMIN SIDEBAR ===== -->
+    <aside class="sidebar" aria-label="Admin Navigation">
+        <div class="sidebar-brand">
+            <i class="fas fa-university"></i>
+            <div>
+                <span>SecureBank</span>
+                <small>Admin Panel</small>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('admin_customers') }}"><i class="fas fa-users"></i> Customers</a></li>
+                <li><a href="{{ url_for('admin_accounts') }}"><i class="fas fa-wallet"></i> Accounts</a></li>
+                <li><a href="{{ url_for('admin_transactions') }}"><i class="fas fa-receipt"></i> Transactions</a></li>
+                <li><a href="{{ url_for('admin_deposits') }}"><i class="fas fa-arrow-down"></i> Deposits</a></li>
+                <li><a href="{{ url_for('admin_withdrawals') }}"><i class="fas fa-arrow-up"></i> Withdrawals</a></li>
+                <li><a href="{{ url_for('admin_transfers') }}"><i class="fas fa-exchange-alt"></i> Transfers</a></li>
+                <li><a href="{{ url_for('admin_loans') }}"><i class="fas fa-hand-holding-usd"></i> Loans</a></li>
+                <li class="active"><a href="{{ url_for('admin_cards') }}"><i class="fas fa-credit-card"></i> Cards</a></li>
+                <li><a href="{{ url_for('admin_support') }}"><i class="fas fa-life-ring"></i> Support</a></li>
+                <li><a href="{{ url_for('admin_reports') }}"><i class="fas fa-chart-bar"></i> Reports</a></li>
+                <li><a href="{{ url_for('admin_notifications') }}"><i class="fas fa-bell"></i> Notifications</a></li>
+                <li><a href="{{ url_for('admin_settings') }}"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <ul>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1>Cards &amp; Digital Instruments Management</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="admin-profile">
+                    <div class="avatar-circle" style="background: var(--primary-green); color:#fff;">A</div>
+                    <span>Administrator</span>
+                </div>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <i class="fas fa-info-circle"></i> {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- STATS -->
+        <section class="summary-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-bottom: 24px;">
+            <div class="stat-card">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Total Issued Cards</span>
+                <strong style="font-size: 1.8rem; color: var(--text-black);">{{ cards|length }}</strong>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">All debit &amp; credit</span>
+            </div>
+            <div class="stat-card">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Active Cards</span>
+                <strong style="font-size: 1.8rem; color: var(--primary-green);">{{ active_cards }}</strong>
+                <span style="font-size: 0.8rem; color: var(--primary-green);"><i class="fas fa-check-circle"></i> Operational</span>
+            </div>
+            <div class="stat-card">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Blocked / Suspended</span>
+                <strong style="font-size: 1.8rem; color: var(--status-error);">{{ blocked_cards }}</strong>
+                <span style="font-size: 0.8rem; color: var(--status-error);"><i class="fas fa-ban"></i> Security locked</span>
+            </div>
+        </section>
+
+        <!-- TABLE -->
+        <section class="table-card">
+            <h3 style="margin-bottom: 18px;"><i class="fas fa-credit-card"></i> All Customer Cards</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Card Number</th>
+                            <th>Cardholder</th>
+                            <th>Type</th>
+                            <th>Network</th>
+                            <th>Expiry</th>
+                            <th>Daily Limit</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for card in cards %}
+                        <tr>
+                            <td><strong style="font-family: monospace;">{{ card.card_number }}</strong></td>
+                            <td>
+                                <div><strong>{{ card.card_holder_name }}</strong></div>
+                                <small style="color: var(--text-muted);">{{ card.customer_email }}</small>
+                            </td>
+                            <td>{{ card.card_type }}</td>
+                            <td>{{ card.card_network }}</td>
+                            <td>{{ '%02d'|format(card.expiry_month) }}/{{ card.expiry_year % 100 }}</td>
+                            <td>₹{{ '{:,.0f}'.format(card.daily_limit) }}</td>
+                            <td>
+                                <span class="badge {% if card.status == 'Active' %}badge-success{% else %}badge-danger{% endif %}">
+                                    {{ card.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin_cards') }}" style="display: inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <input type="hidden" name="card_id" value="{{ card.id }}">
+                                    <button type="submit" class="btn btn-sm {% if card.status == 'Active' %}btn-danger{% else %}btn-primary{% endif %}" title="Toggle Card Lock">
+                                        {% if card.status == 'Active' %}
+                                        <i class="fas fa-ban"></i> Block
+                                        {% else %}
+                                        <i class="fas fa-check"></i> Unblock
+                                        {% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 32px; color: var(--text-muted);">
+                                No cards registered in the system.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script defer src="{{ url_for('static', filename='js/global-loader.js') }}"></script>
+</body>
+</html>

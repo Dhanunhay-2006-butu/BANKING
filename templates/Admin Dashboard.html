@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Admin Dashboard</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- ✅ CORRECTED: Admin Dashboard CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/Admin Dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body data-theme="{{ current_theme }}">
+    <!-- ===== ADMIN SIDEBAR ===== -->
+    <aside class="sidebar" aria-label="Admin navigation">
+        <div class="sidebar-brand">
+            <i class="fas fa-shield-alt"></i>
+            <div>
+                <span>SecureBank</span>
+                <span class="brand-sub">Admin Panel</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li class="active"><a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('admin_customers') }}"><i class="fas fa-users"></i> Customers</a></li>
+                <li><a href="{{ url_for('admin_accounts') }}"><i class="fas fa-university"></i> Accounts</a></li>
+                <li><a href="{{ url_for('admin_transactions') }}"><i class="fas fa-receipt"></i> Transactions</a></li>
+                <li><a href="{{ url_for('admin_deposits') }}"><i class="fas fa-arrow-down"></i> Deposits</a></li>
+                <li><a href="{{ url_for('admin_withdrawals') }}"><i class="fas fa-arrow-up"></i> Withdrawals</a></li>
+                <li><a href="{{ url_for('admin_transfers') }}"><i class="fas fa-exchange-alt"></i> Transfers</a></li>
+                <li><a href="{{ url_for('admin_loans') }}"><i class="fas fa-hand-holding-usd"></i> Loans</a></li>
+                <li><a href="{{ url_for('admin_cards') }}"><i class="fas fa-credit-card"></i> Cards</a></li>
+                <li><a href="{{ url_for('admin_support') }}"><i class="fas fa-life-ring"></i> Support</a></li>
+                <li><a href="{{ url_for('admin_reports') }}"><i class="fas fa-chart-bar"></i> Reports</a></li>
+                <li><a href="{{ url_for('admin_notifications') }}"><i class="fas fa-bell"></i> Notifications</a></li>
+                <li><a href="{{ url_for('admin_settings') }}"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <ul>
+                <li><a href="{{ url_for('admin_support') }}"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+        <!-- TOP NAVBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1>Admin Dashboard</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                <button class="icon-btn" aria-label="Notifications"><i class="fas fa-bell"></i></button>
+                <div class="admin-profile">
+                    <img src="https://ui-avatars.com/api/?name=Administrator&background=D41514&color=fff&size=40" alt="Admin">
+                    <span class="admin-name">{{ admin_user.full_name or 'Administrator' }}</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome-section">
+            <div>
+                <h2>Welcome back, {{ admin_user.full_name or 'Administrator' }}</h2>
+                <p>Here is today's banking system overview.</p>
+            </div>
+            <div class="date-badge">
+                <i class="fas fa-calendar-alt"></i>
+                {{ now.strftime('%d %B %Y') }}
+            </div>
+        </section>
+
+        <!-- ===== KEY STATISTICS ===== -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <span class="stat-number">{{ '{:,}'.format(total_customers) }}</span>
+                <span class="stat-label">Total Customers</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-university"></i>
+                <span class="stat-number">{{ '{:,}'.format(total_accounts) }}</span>
+                <span class="stat-label">Total Accounts</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-check-circle"></i>
+                <span class="stat-number">{{ '{:,}'.format(active_accounts) }}</span>
+                <span class="stat-label">Active Accounts</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-hourglass-half"></i>
+                <span class="stat-number">{{ '{:,}'.format(pending_loan_applications) }}</span>
+                <span class="stat-label">Pending Loan Applications</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-arrow-down"></i>
+                <span class="stat-number">₹{{ '{:,.2f}'.format(total_deposits) }}</span>
+                <span class="stat-label">Total Deposits</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-arrow-up"></i>
+                <span class="stat-number">₹{{ '{:,.2f}'.format(total_withdrawals) }}</span>
+                <span class="stat-label">Total Withdrawals</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-exchange-alt"></i>
+                <span class="stat-number">₹{{ '{:,.2f}'.format(total_transfers) }}</span>
+                <span class="stat-label">Total Transfers</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-receipt"></i>
+                <span class="stat-number">{{ '{:,}'.format(today_transactions) }}</span>
+                <span class="stat-label">Today's Transactions</span>
+            </div>
+        </section>
+
+        <!-- ===== TWO-COLUMN: Customer Overview + Transaction Overview ===== -->
+        <div class="two-col-grid">
+            <!-- Customer Overview -->
+            <section class="chart-card">
+                <h3><i class="fas fa-users"></i> Customer Overview</h3>
+                <div class="customer-stats">
+                    <div class="cust-stat">
+                        <span class="cust-label">Total Customers</span>
+                        <span class="cust-value">{{ '{:,}'.format(total_customers) }}</span>
+                    </div>
+                    <div class="cust-stat">
+                        <span class="cust-label">Active Customers</span>
+                        <span class="cust-value">{{ '{:,}'.format(active_customers) }}</span>
+                    </div>
+                    <div class="cust-stat">
+                        <span class="cust-label">Inactive Customers</span>
+                        <span class="cust-value">{{ '{:,}'.format(total_customers - active_customers) }}</span>
+                    </div>
+                    <div class="cust-stat highlight">
+                        <span class="cust-label">New This Month</span>
+                        <span class="cust-value">{{ '{:,}'.format(new_customers_this_month) }}</span>
+                    </div>
+                </div>
+                <div class="customer-chart">
+                    <p>Active {{ active_customers }} of {{ total_customers }} customers</p>
+                    <div class="progress-bar blue"><div class="progress-fill" style="width: {{ (active_customers / total_customers * 100) if total_customers else 0 }}%;"></div></div>
+                    <p>New this month: {{ new_customers_this_month }}</p>
+                </div>
+            </section>
+
+            <!-- Transaction Overview -->
+            <section class="chart-card">
+                <h3><i class="fas fa-chart-line"></i> Transaction Overview</h3>
+                <div class="chart-header">
+                    <span>This Month</span>
+                    <select class="chart-select">
+                        <option>This Month</option>
+                        <option>Last Month</option>
+                        <option>This Quarter</option>
+                    </select>
+                </div>
+                <div class="tx-chart">
+                    <div class="tx-bar-group">
+                        {% set month_max = [month_deposits, month_withdrawals, month_transfers, 1]|max %}
+                        <div class="tx-bar deposits" style="height:{{ (month_deposits / month_max * 100)|int }}px;"></div>
+                        <div class="tx-bar withdrawals" style="height:{{ (month_withdrawals / month_max * 100)|int }}px;"></div>
+                        <div class="tx-bar transfers" style="height:{{ (month_transfers / month_max * 100)|int }}px;"></div>
+                    </div>
+                    <div class="tx-legend">
+                        <span><span class="legend-dot deposits"></span> Deposits</span>
+                        <span><span class="legend-dot withdrawals"></span> Withdrawals</span>
+                        <span><span class="legend-dot transfers"></span> Transfers</span>
+                    </div>
+                    <div class="tx-values">
+                        <span>₹{{ '{:,.2f}'.format(month_deposits) }}</span>
+                        <span>₹{{ '{:,.2f}'.format(month_withdrawals) }}</span>
+                        <span>₹{{ '{:,.2f}'.format(month_transfers) }}</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ===== TWO-COLUMN: Recent Transactions + Recent Customers ===== -->
+        <div class="two-col-grid">
+            <!-- Recent Transactions -->
+            <section class="table-card">
+                <div class="table-header">
+                    <h3><i class="fas fa-receipt"></i> Recent Transactions</h3>
+                    <a href="{{ url_for('admin_transactions') }}" class="view-all">View All</a>
+                </div>
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Customer</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in recent_admin_transactions %}
+                            <tr>
+                                <td><span class="tx-id">{{ transaction.transaction_reference }}</span></td>
+                                <td>{{ transaction.customer_name }}</td>
+                                <td><span class="type-badge {{ transaction.transaction_type|lower }}">{{ transaction.transaction_type }}</span></td>
+                                <td class="amount-{{ 'positive' if transaction.transaction_type == 'deposit' else 'negative' }}">{{ '+' if transaction.transaction_type == 'deposit' else '-' }}₹{{ '{:,.2f}'.format(transaction.amount) }}</td>
+                                <td>{{ transaction.created_at.strftime('%d %b %Y') }}</td>
+                                <td><span class="status-badge {{ transaction.status|lower }}">{{ transaction.status }}</span></td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" style="text-align:center; padding: 20px;">No recent transactions</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Recent Customers -->
+            <section class="customers-card">
+                <div class="table-header">
+                    <h3><i class="fas fa-user-plus"></i> Recently Registered Customers</h3>
+                    <a href="{{ url_for('admin_customers') }}" class="view-all">View All</a>
+                </div>
+                <ul class="customer-list">
+                    {% for customer in recent_admin_customers %}
+                    <li>
+                        <div class="customer-avatar">{{ customer.full_name[0]|upper }}</div>
+                        <div class="customer-info">
+                            <span class="customer-name">{{ customer.full_name }}</span>
+                            <span class="customer-id">{{ customer.customer_id or 'N/A' }}</span>
+                            <span class="customer-type">{{ customer.account_type or 'N/A' }}</span>
+                        </div>
+                        <span class="customer-status {{ customer.status|lower }}">{{ customer.status }}</span>
+                    </li>
+                    {% else %}
+                    <li>
+                        <span style="padding: 20px;">No recent customers</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </div>
+
+        <!-- ===== THREE-COLUMN: Account Status + Deposit/Withdrawal Summary + System Alerts ===== -->
+        <div class="three-col-grid">
+            <!-- Account Status -->
+            <section class="status-card">
+                <h3><i class="fas fa-chart-pie"></i> Account Status</h3>
+                <div class="status-item">
+                    <span><i class="fas fa-circle active-icon"></i> Active Accounts</span>
+                    <span class="status-number">{{ active_accounts }}</span>
+                </div>
+                <div class="status-item">
+                    <span><i class="fas fa-clock pending-icon"></i> Pending Accounts</span>
+                    <span class="status-number">{{ pending_accounts }}</span>
+                </div>
+                <div class="status-item">
+                    <span><i class="fas fa-ban blocked-icon"></i> Blocked Accounts</span>
+                    <span class="status-number">{{ blocked_accounts }}</span>
+                </div>
+                <div class="status-item">
+                    <span><i class="fas fa-times closed-icon"></i> Closed Accounts</span>
+                    <span class="status-number">{{ closed_accounts }}</span>
+                </div>
+            </section>
+
+            <!-- Deposit & Withdrawal Summary -->
+            <section class="dw-summary-card">
+                <h3><i class="fas fa-arrow-down"></i> Deposit & Withdrawal Summary</h3>
+                <div class="dw-item">
+                    <span class="dw-label">Total Deposits</span>
+                    <span class="dw-value">₹{{ '{:,.2f}'.format(total_deposits) }}</span>
+                    <span class="dw-sub">This Month: ₹{{ '{:,.2f}'.format(month_deposits) }}</span>
+                </div>
+                <div class="progress-bar blue">
+                    <div class="progress-fill" style="width:{{ (month_deposits / total_deposits * 100) if total_deposits else 0 }}%;"></div>
+                </div>
+                <div class="dw-item">
+                    <span class="dw-label">Total Withdrawals</span>
+                    <span class="dw-value">₹{{ '{:,.2f}'.format(total_withdrawals) }}</span>
+                    <span class="dw-sub">This Month: ₹{{ '{:,.2f}'.format(month_withdrawals) }}</span>
+                </div>
+                <div class="progress-bar blue">
+                    <div class="progress-fill" style="width:{{ (month_withdrawals / total_withdrawals * 100) if total_withdrawals else 0 }}%;"></div>
+                </div>
+            </section>
+
+            <!-- System Alerts -->
+            <section class="alerts-card">
+                <h3><i class="fas fa-bell"></i> System Alerts</h3>
+                <ul class="alert-list">
+                    {% if pending_loan_applications %}
+                    <li class="alert-item warning"><i class="fas fa-file-signature"></i><span>{{ pending_loan_applications }} loan applications await review.</span></li>
+                    {% endif %}
+                    {% if pending_accounts %}
+                    <li class="alert-item info"><i class="fas fa-university"></i><span>{{ pending_accounts }} accounts are pending review.</span></li>
+                    {% endif %}
+                    <li class="alert-item info"><i class="fas fa-user-plus"></i><span>{{ new_customers_this_month }} customers registered this month.</span></li>
+                    {% if not pending_loan_applications and not pending_accounts %}
+                    <li class="alert-item success"><i class="fas fa-check-circle"></i><span>No pending loan or account reviews.</span></li>
+                    {% endif %}
+                </ul>
+            </section>
+        </div>
+
+        <!-- ===== TWO-COLUMN: Quick Admin Actions + Security Status ===== -->
+        <div class="two-col-grid">
+            <!-- Quick Admin Actions -->
+            <section class="quick-actions">
+                <div class="action-card">
+                    <i class="fas fa-user-plus"></i>
+                    <h4>Add Customer</h4>
+                    <p>Register new customer</p>
+                    <a href="{{ url_for('admin_customers') }}"><i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="action-card">
+                    <i class="fas fa-university"></i>
+                    <h4>Create Account</h4>
+                    <p>Open new bank account</p>
+                    <a href="{{ url_for('admin_accounts') }}"><i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="action-card">
+                    <i class="fas fa-search-dollar"></i>
+                    <h4>Review Transactions</h4>
+                    <p>Monitor activity</p>
+                    <a href="{{ url_for('admin_transactions') }}"><i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="action-card">
+                    <i class="fas fa-file-alt"></i>
+                    <h4>Generate Report</h4>
+                    <p>Create analytics</p>
+                    <a href="{{ url_for('admin_reports') }}"><i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="action-card">
+                    <i class="fas fa-bullhorn"></i>
+                    <h4>Operations Alert</h4>
+                    <p>Create admin inbox notice</p>
+                    <a href="{{ url_for('admin_notifications') }}"><i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="action-card">
+                    <i class="fas fa-tools"></i>
+                    <h4>Manage Accounts</h4>
+                    <p>Admin settings</p>
+                    <a href="{{ url_for('admin_settings') }}"><i class="fas fa-arrow-right"></i></a>
+                </div>
+            </section>
+
+            <!-- Security Status + System Information -->
+            <div class="right-stack">
+                <!-- Security Status -->
+                <section class="security-card">
+                    <h3><i class="fas fa-shield-alt"></i> Security Status</h3>
+                    <div class="security-item">
+                        <span><i class="fas fa-user-lock"></i> Admin Authentication</span>
+                        <span class="sec-status protected">Protected</span>
+                    </div>
+                    <div class="security-item">
+                        <span><i class="fas fa-database"></i> Database Security</span>
+                        <span class="sec-status protected">Protected</span>
+                    </div>
+                    <div class="security-item">
+                        <span><i class="fas fa-chart-line"></i> System Monitoring</span>
+                        <span class="sec-status active">Active</span>
+                    </div>
+                    <div class="security-item">
+                        <span><i class="fas fa-clock"></i> Last Admin Login</span>
+                        <span class="sec-info">{{ admin_user.last_login.strftime('%d %b %Y, %I:%M %p') if admin_user and admin_user.last_login else 'Never' }}</span>
+                    </div>
+                </section>
+
+                <!-- System Information -->
+                <section class="system-card">
+                    <h3><i class="fas fa-server"></i> System Information</h3>
+                    <div class="sys-item">
+                        <span>Database Status</span>
+                        <span class="sys-status online">Connected</span>
+                    </div>
+                    <div class="sys-item">
+                        <span>Server Status</span>
+                        <span class="sys-status online">Online</span>
+                    </div>
+                    <div class="sys-item">
+                        <span>API Status</span>
+                        <span class="sys-status online">Operational</span>
+                    </div>
+                    <div class="sys-item">
+                        <span>Last Backup</span>
+                        <span class="sys-info">{{ now.strftime('%d %b %Y') }}</span>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <footer class="footer">
+            <p>© 2026 SecureBank Admin Portal. All Rights Reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Security Policy</a>
+                <a href="#">Help Center</a>
+            </div>
+        </footer>
+    </main>
+    <script defer src="{{ url_for('static', filename='js/global-loader.js') }}"></script>
+</body>
+</html>

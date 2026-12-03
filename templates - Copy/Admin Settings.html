@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Admin Settings</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- separate CSS: admin-settings.css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-settings.css') }}">
+</head>
+<body>
+    <!-- ===== ADMIN SIDEBAR ===== -->
+    <aside class="sidebar" aria-label="Admin navigation">
+        <div class="sidebar-brand">
+            <i class="fas fa-shield-alt"></i>
+            <div>
+                <span>SecureBank</span>
+                <span class="brand-sub">Admin Panel</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('admin_customers') }}"><i class="fas fa-users"></i> Customers</a></li>
+                <li><a href="{{ url_for('admin_accounts') }}"><i class="fas fa-university"></i> Accounts</a></li>
+                <li><a href="{{ url_for('admin_transactions') }}"><i class="fas fa-receipt"></i> Transactions</a></li>
+                <li><a href="{{ url_for('admin_deposits') }}"><i class="fas fa-arrow-down"></i> Deposits</a></li>
+                <li><a href="{{ url_for('admin_withdrawals') }}"><i class="fas fa-arrow-up"></i> Withdrawals</a></li>
+                <li><a href="{{ url_for('admin_transfers') }}"><i class="fas fa-exchange-alt"></i> Transfers</a></li>
+                <li><a href="{{ url_for('admin_reports') }}"><i class="fas fa-chart-bar"></i> Reports</a></li>
+                <li><a href="{{ url_for('admin_notifications') }}"><i class="fas fa-bell"></i> Notifications</a></li>
+                <li class="active"><a href="{{ url_for('admin_settings') }}"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <ul>
+                <li><a href="{{ url_for('admin_help') }}"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+                <li><a href="{{ url_for('admin_logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+        <!-- TOP NAVBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1>Admin Settings</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search settings...">
+                </div>
+                <button class="icon-btn" aria-label="Notifications"><i class="fas fa-bell"></i></button>
+                <div class="admin-profile">
+                    <img src="https://ui-avatars.com/api/?name=Administrator&background=0F5BFF&color=fff&size=40" alt="Administrator">
+                    <span class="admin-name">Administrator</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE HEADER -->
+        <section class="page-header">
+            <div>
+                <h2>Admin Settings</h2>
+                <p>Manage your administrator account, banking system preferences, security, and notifications.</p>
+            </div>
+            <a href="#" class="btn-primary"><i class="fas fa-save"></i> Save Changes</a>
+        </section>
+
+        <!-- ===== SETTINGS LAYOUT ===== -->
+        <div class="settings-layout">
+            <!-- SETTINGS NAVIGATION -->
+            <aside class="settings-nav">
+                <ul>
+                    <li class="active"><a href="#profile"><i class="fas fa-user"></i> Profile</a></li>
+                    <li><a href="#security"><i class="fas fa-shield-alt"></i> Account Security</a></li>
+                    <li><a href="#password"><i class="fas fa-key"></i> Password</a></li>
+                    <li><a href="#notifications"><i class="fas fa-bell"></i> Notifications</a></li>
+                    <li><a href="#banking"><i class="fas fa-university"></i> Banking Preferences</a></li>
+                    <li><a href="#system"><i class="fas fa-server"></i> System Preferences</a></li>
+                    <li><a href="#sessions"><i class="fas fa-desktop"></i> Login & Sessions</a></li>
+                    <li><a href="#audit"><i class="fas fa-clipboard-list"></i> Audit & Activity</a></li>
+                    <li><a href="#backup"><i class="fas fa-database"></i> Backup & Maintenance</a></li>
+                </ul>
+            </aside>
+
+            <!-- SETTINGS CONTENT -->
+            <div class="settings-content">
+
+                <!-- ===== ADMIN PROFILE ===== -->
+                <section class="settings-card" id="profile">
+                    <h3><i class="fas fa-user-cog"></i> Administrator Profile</h3>
+                    <div class="profile-header">
+                        <div class="profile-avatar">
+                            <span>A</span>
+                            <span class="status-dot"></span>
+                        </div>
+                        <div class="profile-info">
+                            <h4>{{ admin.full_name|default('Administrator') }}</h4>
+                            <p>{{ admin.role|default('Administrator') }}</p>
+                            <a href="#" class="btn-outline-small"><i class="fas fa-camera"></i> Change Avatar</a>
+                        </div>
+                    </div>
+                    <form class="settings-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="full-name">Full Name</label>
+                                <input type="text" id="full-name" value="{{ admin.full_name|default('Administrator') }}">
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" value="{{ admin.email|default('') }}">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="phone">Phone Number</label>
+                                <input type="tel" id="phone" value="{{ admin.phone|default('+91 98765 43210') }}">
+                            </div>
+                            <div class="form-group">
+                                <label for="role">Role</label>
+                                <select id="role">
+                                    <option selected>SuperAdmin</option>
+                                    <option>Manager</option>
+                                    <option>Support</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="admin-id">Admin ID</label>
+                                <input type="text" id="admin-id" value="{{ admin.admin_id|default('ADM-001') }}" readonly>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn-primary"><i class="fas fa-save"></i> Save Profile</button>
+                            <button class="btn-outline" type="reset">Cancel</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- ===== CHANGE PASSWORD ===== -->
+                <section class="settings-card" id="password">
+                    <h3><i class="fas fa-key"></i> Change Password</h3>
+                    <form class="settings-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="current-password">Current Password</label>
+                                <input type="password" id="current-password" placeholder="Enter current password">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="new-password">New Password</label>
+                                <input type="password" id="new-password" placeholder="Enter new password">
+                            </div>
+                            <div class="form-group">
+                                <label for="confirm-password">Confirm New Password</label>
+                                <input type="password" id="confirm-password" placeholder="Confirm new password">
+                            </div>
+                        </div>
+                        <div class="password-requirements">
+                            <i class="fas fa-info-circle"></i>
+                            <div>
+                                <strong>Password must contain:</strong>
+                                <ul>
+                                    <li><span class="req-dot"></span> At least 8 characters</li>
+                                    <li><span class="req-dot"></span> One uppercase letter</li>
+                                    <li><span class="req-dot"></span> One number</li>
+                                    <li><span class="req-dot"></span> One special character</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="strength-meter">
+                            <div class="strength-bar weak"></div>
+                            <div class="strength-bar medium"></div>
+                            <div class="strength-bar strong"></div>
+                            <span class="strength-label">Weak</span>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn-primary"><i class="fas fa-key"></i> Update Password</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- ===== TWO-FACTOR AUTHENTICATION ===== -->
+                <section class="settings-card" id="security">
+                    <h3><i class="fas fa-shield-alt"></i> Two-Factor Authentication</h3>
+                    <div class="two-factor-status">
+                        <span class="status-label">Status:</span>
+                        <span class="status-value enabled"><i class="fas fa-check-circle"></i> {{ two_factor_status|default('Enabled') }}</span>
+                    </div>
+                    <p class="two-factor-desc">Add an extra layer of security to your administrator account.</p>
+                    <div class="two-factor-options">
+                        <label class="radio-option">
+                            <input type="radio" name="2fa" checked>
+                            <span><i class="fas fa-mobile-alt"></i> Authenticator App</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="2fa">
+                            <span><i class="fas fa-envelope"></i> Email Verification</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="2fa">
+                            <span><i class="fas fa-sms"></i> SMS Verification</span>
+                        </label>
+                    </div>
+                    <a href="#" class="btn-primary"><i class="fas fa-cog"></i> Manage 2FA</a>
+                </section>
+
+                <!-- ===== LOGIN SECURITY ===== -->
+                <section class="settings-card">
+                    <h3><i class="fas fa-lock"></i> Login Security</h3>
+                    <div class="security-grid">
+                        <div class="security-item">
+                            <span class="sec-label">Last Login</span>
+                            <span class="sec-value">{{ last_login|default('24 August 2026, 08:42 PM') }}</span>
+                        </div>
+                        <div class="security-item">
+                            <span class="sec-label">Last Login IP</span>
+                            <span class="sec-value">{{ last_login_ip|default('192.168.1.100') }}</span>
+                        </div>
+                        <div class="security-item">
+                            <span class="sec-label">Failed Login Attempts</span>
+                            <span class="sec-value">{{ failed_login_attempts|default(0) }}</span>
+                        </div>
+                        <div class="security-item">
+                            <span class="sec-label">Active Sessions</span>
+                            <span class="sec-value">{{ active_sessions|default(1) }}</span>
+                        </div>
+                        <div class="security-item">
+                            <span class="sec-label">Account Lock Status</span>
+                            <span class="sec-value protected">{{ account_lock_status|default('Protected') }}</span>
+                        </div>
+                    </div>
+                    <a href="#" class="btn-outline"><i class="fas fa-history"></i> View Login Activity</a>
+                </section>
+
+                <!-- ===== ACTIVE SESSIONS ===== -->
+                <section class="settings-card" id="sessions">
+                    <h3><i class="fas fa-desktop"></i> Active Sessions</h3>
+                    {% if active_sessions_list %}
+                        <div class="table-container">
+                            <table class="sessions-table">
+                                <thead>
+                                    <tr>
+                                        <th>Device</th>
+                                        <th>Browser</th>
+                                        <th>Location</th>
+                                        <th>Last Active</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for session in active_sessions_list %}
+                                    <tr>
+                                        <td>{{ session.device|default('Windows PC') }}</td>
+                                        <td>{{ session.browser|default('Chrome') }}</td>
+                                        <td>{{ session.location|default('Kakinada, India') }}</td>
+                                        <td>{{ session.last_active|default('24 Aug 2026, 08:42 PM') }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state-small">
+                            <i class="fas fa-desktop"></i>
+                            <p>No active sessions available.</p>
+                        </div>
+                    {% endif %}
+                    <a href="#" class="btn-danger"><i class="fas fa-sign-out-alt"></i> Logout Other Sessions</a>
+                </section>
+
+                <!-- ===== NOTIFICATION PREFERENCES ===== -->
+                <section class="settings-card" id="notifications">
+                    <h3><i class="fas fa-bell"></i> Notification Preferences</h3>
+                    <div class="toggle-grid">
+                        <div class="toggle-item">
+                            <span>Transaction Alerts</span>
+                            <label class="toggle">
+                                <input type="checkbox" {{ 'checked' if transaction_alerts|default(true) else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-item">
+                            <span>Security Alerts</span>
+                            <label class="toggle">
+                                <input type="checkbox" {{ 'checked' if security_alerts|default(true) else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-item">
+                            <span>New Customer Alerts</span>
+                            <label class="toggle">
+                                <input type="checkbox" {{ 'checked' if customer_alerts|default(true) else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-item">
+                            <span>Failed Login Alerts</span>
+                            <label class="toggle">
+                                <input type="checkbox" {{ 'checked' if failed_login_alerts|default(true) else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-item">
+                            <span>System Maintenance Alerts</span>
+                            <label class="toggle">
+                                <input type="checkbox" {{ 'checked' if maintenance_alerts|default(true) else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-item">
+                            <span>Admin Reports</span>
+                            <label class="toggle">
+                                <input type="checkbox" {{ 'checked' if report_alerts|default(true) else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== EMAIL NOTIFICATIONS ===== -->
+                <section class="settings-card">
+                    <h3><i class="fas fa-envelope"></i> Email Notifications</h3>
+                    <div class="toggle-grid">
+                        <div class="toggle-item">
+                            <span>Security Emails</span>
+                            <label class="toggle">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-item">
+                            <span>Transaction Summary</span>
+                            <label class="toggle">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-item">
+                            <span>Daily Admin Summary</span>
+                            <label class="toggle">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-item">
+                            <span>Weekly Reports</span>
+                            <label class="toggle">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== BANKING SYSTEM PREFERENCES ===== -->
+                <section class="settings-card" id="banking">
+                    <h3><i class="fas fa-university"></i> Banking System Preferences</h3>
+                    <form class="settings-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="bank-name">Bank Name</label>
+                                <input type="text" id="bank-name" value="{{ bank_name|default('SecureBank') }}">
+                            </div>
+                            <div class="form-group">
+                                <label for="currency">Currency</label>
+                                <select id="currency">
+                                    <option selected>INR - ₹</option>
+                                    <option>USD - $</option>
+                                    <option>EUR - €</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="timezone">Timezone</label>
+                                <select id="timezone">
+                                    <option selected>Asia/Kolkata</option>
+                                    <option>UTC</option>
+                                    <option>America/New_York</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="date-format">Date Format</label>
+                                <select id="date-format">
+                                    <option selected>DD/MM/YYYY</option>
+                                    <option>MM/DD/YYYY</option>
+                                    <option>YYYY-MM-DD</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="transaction-approval">Transaction Approval</label>
+                                <select id="transaction-approval">
+                                    <option selected>Automatic</option>
+                                    <option>Manual</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="default-account">Default Account Type</label>
+                                <select id="default-account">
+                                    <option selected>Savings Account</option>
+                                    <option>Current Account</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- ===== TRANSACTION SETTINGS ===== -->
+                <section class="settings-card">
+                    <h3><i class="fas fa-exchange-alt"></i> Transaction Settings</h3>
+                    <form class="settings-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="min-deposit">Minimum Deposit Amount</label>
+                                <input type="number" id="min-deposit" value="{{ min_deposit_amount|default(100) }}">
+                            </div>
+                            <div class="form-group">
+                                <label for="max-deposit">Maximum Deposit Amount</label>
+                                <input type="number" id="max-deposit" value="{{ max_deposit_amount|default(100000) }}">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="min-withdrawal">Minimum Withdrawal Amount</label>
+                                <input type="number" id="min-withdrawal" value="{{ min_withdrawal_amount|default(100) }}">
+                            </div>
+                            <div class="form-group">
+                                <label for="max-withdrawal">Maximum Withdrawal Amount</label>
+                                <input type="number" id="max-withdrawal" value="{{ max_withdrawal_amount|default(50000) }}">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="daily-transfer-limit">Daily Transfer Limit</label>
+                                <input type="number" id="daily-transfer-limit" value="{{ daily_transfer_limit|default(100000) }}">
+                            </div>
+                            <div class="form-group">
+                                <label for="transaction-review">Transaction Review Required</label>
+                                <select id="transaction-review">
+                                    <option selected>Enabled</option>
+                                    <option>Disabled</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- ===== ACCOUNT MANAGEMENT SETTINGS ===== -->
+                <section class="settings-card">
+                    <h3><i class="fas fa-users-cog"></i> Account Management</h3>
+                    <div class="toggle-grid">
+                        <div class="toggle-item">
+                            <span>Allow New Registrations</span>
+                            <label class="toggle">
+                                <input type="checkbox" {{ 'checked' if allow_registrations|default(true) else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-item">
+                            <span>Allow New Accounts</span>
+                            <label class="toggle">
+                                <input type="checkbox" {{ 'checked' if allow_new_accounts|default(true) else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-item">
+                            <span>Allow Customer Profile Updates</span>
+                            <label class="toggle">
+                                <input type="checkbox" {{ 'checked' if allow_profile_updates|default(true) else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-item">
+                            <span>Allow Transfers</span>
+                            <label class="toggle">
+                                <input type="checkbox" {{ 'checked' if allow_transfers|default(true) else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-item">
+                            <span>Allow Withdrawals</span>
+                            <label class="toggle">
+                                <input type="checkbox" {{ 'checked' if allow_withdrawals|default(true) else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-item">
+                            <span>Allow Deposits</span>
+                            <label class="toggle">
+                                <input type="checkbox" {{ 'checked' if allow_deposits|default(true) else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== SYSTEM MAINTENANCE ===== -->
+                <section class="settings-card" id="system">
+                    <h3><i class="fas fa-server"></i> System Maintenance</h3>
+                    <div class="system-grid">
+                        <div class="system-item">
+                            <span class="sys-label">Database Status</span>
+                            <span class="sys-value online">{{ database_status|default('Connected') }}</span>
+                        </div>
+                        <div class="system-item">
+                            <span class="sys-label">Server Status</span>
+                            <span class="sys-value online">{{ server_status|default('Online') }}</span>
+                        </div>
+                        <div class="system-item">
+                            <span class="sys-label">System Status</span>
+                            <span class="sys-value operational">{{ system_status|default('Operational') }}</span>
+                        </div>
+                        <div class="system-item">
+                            <span class="sys-label">Last Backup</span>
+                            <span class="sys-value">{{ last_backup|default('24 August 2026, 02:00 AM') }}</span>
+                        </div>
+                    </div>
+                    <div class="maintenance-actions">
+                        <button class="btn-primary"><i class="fas fa-database"></i> Backup Database</button>
+                        <button class="btn-outline"><i class="fas fa-trash-alt"></i> Clear Cache</button>
+                        <button class="btn-outline"><i class="fas fa-tools"></i> System Maintenance</button>
+                    </div>
+                </section>
+
+                <!-- ===== BACKUP & RECOVERY ===== -->
+                <section class="settings-card" id="backup">
+                    <h3><i class="fas fa-database"></i> Backup & Recovery</h3>
+                    <div class="backup-grid">
+                        <div class="backup-item">
+                            <span class="backup-label">Automatic Backup</span>
+                            <span class="backup-value enabled">Enabled</span>
+                        </div>
+                        <div class="backup-item">
+                            <span class="backup-label">Backup Frequency</span>
+                            <span class="backup-value">Daily</span>
+                        </div>
+                        <div class="backup-item">
+                            <span class="backup-label">Last Backup</span>
+                            <span class="backup-value">{{ last_backup|default('24 August 2026, 02:00 AM') }}</span>
+                        </div>
+                        <div class="backup-item">
+                            <span class="backup-label">Next Scheduled Backup</span>
+                            <span class="backup-value">{{ next_backup|default('25 August 2026, 02:00 AM') }}</span>
+                        </div>
+                    </div>
+                    <div class="backup-actions">
+                        <button class="btn-primary"><i class="fas fa-database"></i> Backup Now</button>
+                        <button class="btn-outline"><i class="fas fa-history"></i> View Backup History</button>
+                    </div>
+                </section>
+
+                <!-- ===== AUDIT & ACTIVITY LOG ===== -->
+                <section class="settings-card" id="audit">
+                    <h3><i class="fas fa-clipboard-list"></i> Admin Activity Log</h3>
+                    {% if admin_activities %}
+                        <div class="table-container">
+                            <table class="audit-table">
+                                <thead>
+                                    <tr>
+                                        <th>Action</th>
+                                        <th>Description</th>
+                                        <th>IP Address</th>
+                                        <th>Date & Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for activity in admin_activities %}
+                                    <tr>
+                                        <td>{{ activity.action|default('Login') }}</td>
+                                        <td>{{ activity.description|default('Admin logged in') }}</td>
+                                        <td>{{ activity.ip_address|default('192.168.1.100') }}</td>
+                                        <td>{{ activity.created_at|default('24 Aug 2026, 08:42 PM') }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state-small">
+                            <i class="fas fa-clipboard-list"></i>
+                            <p>No admin activity recorded.</p>
+                        </div>
+                    {% endif %}
+                    <a href="#" class="btn-outline"><i class="fas fa-list"></i> View Full Audit Log</a>
+                </section>
+
+                <!-- ===== DANGER ZONE ===== -->
+                <section class="danger-zone">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Danger Zone</h3>
+                    <p class="danger-text">These actions may affect access to the banking administration system.</p>
+                    <div class="danger-actions">
+                        <button class="btn-danger-outline"><i class="fas fa-user-slash"></i> Deactivate Account</button>
+                        <button class="btn-danger-outline"><i class="fas fa-trash-alt"></i> Delete Admin Account</button>
+                        <button class="btn-danger-outline"><i class="fas fa-undo-alt"></i> Reset System Settings</button>
+                    </div>
+                </section>
+
+                <!-- ===== SAVE SETTINGS ===== -->
+                <section class="settings-card save-card">
+                    <h3><i class="fas fa-save"></i> Save Changes</h3>
+                    <p>Review your settings before saving.</p>
+                    <div class="save-actions">
+                        <button class="btn-primary btn-large"><i class="fas fa-save"></i> Save All Changes</button>
+                        <button class="btn-outline btn-large">Cancel</button>
+                    </div>
+                </section>
+
+                <!-- ===== SECURITY NOTICE ===== -->
+                <section class="security-notice">
+                    <div class="security-content">
+                        <i class="fas fa-shield-alt"></i>
+                        <i class="fas fa-lock"></i>
+                        <i class="fas fa-clipboard-list"></i>
+                        <div>
+                            <h4>Administrator Security</h4>
+                            <p>Administrator settings control sensitive banking operations. Only authorized administrators should modify these settings.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== SUPPORT CARD ===== -->
+                <section class="support-card">
+                    <i class="fas fa-life-ring"></i>
+                    <div>
+                        <h4>Need Help?</h4>
+                        <p>Contact the SecureBank support team if you need assistance with administrator settings.</p>
+                        <div class="support-buttons">
+                            <a href="#" class="btn-support-primary">Contact Support</a>
+                            <a href="#" class="btn-support-secondary">Help Center</a>
+                        </div>
+                    </div>
+                </section>
+
+            </div> <!-- /settings-content -->
+        </div> <!-- /settings-layout -->
+
+        <!-- ===== FOOTER ===== -->
+        <footer class="footer">
+            <p>© 2026 SecureBank Admin Portal. All Rights Reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Security Policy</a>
+                <a href="#">Help Center</a>
+            </div>
+        </footer>
+    </main>
+</body>
+</html>

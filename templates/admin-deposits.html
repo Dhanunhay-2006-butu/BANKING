@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SecureBank · Deposit Records</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-deposits.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body>
+    <aside class="sidebar" aria-label="Admin navigation">
+        <a class="brand" href="{{ url_for('admin_dashboard') }}">SecureBank <span>Administration</span></a>
+        <nav>
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_customers') }}">Customers</a>
+            <a href="{{ url_for('admin_accounts') }}">Accounts</a>
+            <a href="{{ url_for('admin_transactions') }}">Transactions</a>
+            <a class="active" href="{{ url_for('admin_deposits') }}" aria-current="page">Deposits</a>
+            <a href="{{ url_for('admin_withdrawals') }}">Withdrawals</a>
+            <a href="{{ url_for('admin_transfers') }}">Transfers</a>
+            <a href="{{ url_for('admin_loans') }}">Loans</a>
+            <a href="{{ url_for('admin_reports') }}">Reports</a>
+            <a href="{{ url_for('admin_notifications') }}">Notifications</a>
+            <a href="{{ url_for('admin_settings') }}">Profile &amp; Settings</a>
+        </nav>
+        <a class="logout" href="{{ url_for('admin_logout') }}">Sign out</a>
+    </aside>
+    <main class="content">
+        <header class="topbar">
+            <div><p class="eyebrow">Operations / Ledger</p><h1>Deposit records</h1></div>
+            <div class="admin-name">{{ session.get('admin_name', 'Administrator') }}</div>
+        </header>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}<div class="messages">{% for category, message in messages %}<p class="{{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+        {% endwith %}
+        <p class="notice">This is a read-only view of completed deposit transactions. It does not create deposits or change account balances.</p>
+        <section class="stats" aria-label="Deposit summary">
+            <article><span>Records in view</span><strong>{{ total_deposits }}</strong></article>
+            <article><span>Completed records</span><strong>{{ completed_deposits }}</strong></article>
+            <article><span>Completed value</span><strong>₹{{ '{:,.2f}'.format(total_deposit_value) }}</strong></article>
+        </section>
+        <section class="panel">
+            <form class="filters" method="get" action="{{ url_for('admin_deposits') }}">
+                <label>Search customer, account, or reference
+                    <input type="search" name="q" value="{{ search }}" placeholder="Search deposits">
+                </label>
+                <label>Status
+                    <select name="status">
+                        <option value="">All statuses</option>
+                        {% for status in ('completed', 'pending', 'failed', 'reversed') %}
+                        <option value="{{ status }}" {% if status_filter|lower == status %}selected{% endif %}>{{ status|title }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <button type="submit">Apply filters</button>
+                <a href="{{ url_for('admin_deposits') }}">Clear</a>
+            </form>
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th>Reference</th><th>Customer</th><th>Account</th><th>Amount</th><th>Date</th><th>Status</th><th>Description</th></tr></thead>
+                    <tbody>
+                        {% for deposit in deposits %}
+                        <tr>
+                            <td>{{ deposit.transaction_reference }}</td>
+                            <td><strong>{{ deposit.customer_name }}</strong><small>{{ deposit.customer_email }}</small></td>
+                            <td>{{ deposit.account_number }}</td>
+                            <td>₹{{ '{:,.2f}'.format(deposit.amount) }}</td>
+                            <td>{{ deposit.transaction_date.strftime('%d %b %Y %H:%M') if deposit.transaction_date else 'N/A' }}</td>
+                            <td><span class="badge {{ deposit.status|lower }}">{{ deposit.status }}</span></td>
+                            <td>{{ deposit.description }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" class="empty">No deposit records match these filters.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="limit-note">Displaying up to 200 newest matching records.</p>
+        </section>
+    </main>
+</body>
+</html>

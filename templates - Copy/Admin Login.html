@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Admin Login</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <!-- CSS: admin-login.css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/Admin Login.css') }}">
+</head>
+<body>
+    <!-- ===== SPLIT SCREEN ===== -->
+    <div class="login-wrapper">
+        <!-- LEFT: Branding Panel -->
+        <aside class="branding-panel">
+            <div class="branding-content">
+                <div class="brand-logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>SecureBank</span>
+                </div>
+                <h1>Secure Admin Access</h1>
+                <p>Manage customers, accounts, transactions, and banking operations from one secure control panel.</p>
+                
+                <div class="security-points">
+                    <div class="point">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Secure Admin Authentication</span>
+                    </div>
+                    <div class="point">
+                        <i class="fas fa-database"></i>
+                        <span>Customer Data Protection</span>
+                    </div>
+                    <div class="point">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Transaction Monitoring</span>
+                    </div>
+                </div>
+                
+                <div class="deco-shapes">
+                    <div class="deco-shape s1"></div>
+                    <div class="deco-shape s2"></div>
+                    <div class="deco-shape s3"></div>
+                    <div class="deco-shape s4"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT: Login Form -->
+        <main class="login-panel">
+            <div class="login-card">
+                <div class="admin-badge">
+                    <i class="fas fa-user-cog"></i>
+                    <span>Admin</span>
+                </div>
+                <h2>Admin Login</h2>
+                <p class="login-subtitle">Sign in to access the SecureBank administration panel.</p>
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-messages">
+                            {% for category, message in messages %}
+                                <div class="flash-message {{ category }}">
+                                    <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' if category == 'danger' else 'info-circle' }}"></i>
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form class="admin-form" action="{{ url_for('admin_login') }}" method="post" novalidate>
+                    <!-- Admin ID / Email -->
+                    <div class="form-group">
+                        <label for="admin-email">Admin ID / Email</label>
+                        <div class="input-group">
+                            <i class="fas fa-user input-icon"></i>
+                            <input type="email" id="admin-email" name="admin-email" 
+                                   placeholder="Enter admin ID or email" 
+                                   autocomplete="username" required
+                                   value="{{ request.form.get('admin-email', '') }}">
+                            <span class="input-border"></span>
+                        </div>
+                        <small class="form-hint">Enter your registered email address</small>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="form-group">
+                        <label for="admin-password">Password</label>
+                        <div class="input-group">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" id="admin-password" name="admin-password" 
+                                   placeholder="Enter your password" 
+                                   autocomplete="current-password" required>
+                            <button type="button" class="toggle-password" aria-label="Show password">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <span class="input-border"></span>
+                        </div>
+                        <small class="form-hint">Minimum 8 characters with uppercase, lowercase, and number</small>
+                    </div>
+
+                    <!-- Password Strength Indicator -->
+                    <div class="password-strength">
+                        <div class="strength-bar">
+                            <span class="strength-segment"></span>
+                            <span class="strength-segment"></span>
+                            <span class="strength-segment"></span>
+                            <span class="strength-segment"></span>
+                        </div>
+                        <span class="strength-text">Enter password to check strength</span>
+                    </div>
+
+                    <!-- Remember & Forgot -->
+                    <div class="form-options">
+                        <label class="remember-check">
+                            <input type="checkbox" checked>
+                            <span class="checkmark"></span>
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#" class="forgot-link">Forgot Password?</a>
+                    </div>
+
+                    <!-- Login Button -->
+                    <button type="submit" class="btn-login" id="login-btn">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Login to Admin Panel</span>
+                        <i class="fas fa-arrow-right btn-arrow"></i>
+                    </button>
+                </form>
+
+                <!-- Divider -->
+                <div class="divider">
+                    <span>Secure Access</span>
+                </div>
+
+                <!-- Security Notice -->
+                <div class="security-notice">
+                    <i class="fas fa-shield-alt"></i>
+                    <div>
+                        <strong>Authorized Access Only</strong>
+                        <span>Only authorized bank administrators can access this system.</span>
+                    </div>
+                    <i class="fas fa-lock lock-icon"></i>
+                </div>
+
+                <!-- Back to Website -->
+                <a href="{{ url_for('index') }}" class="back-link">
+                    <i class="fas fa-arrow-left"></i> Back to Banking Website
+                </a>
+            </div>
+
+            <!-- Footer -->
+            <div class="login-footer">
+                <p>© 2026 SecureBank. Admin Portal. <span class="footer-version">v2.0</span></p>
+                <div class="footer-links">
+                    <a href="#">Privacy</a>
+                    <a href="#">Security</a>
+                    <a href="#">Support</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Toggle Password Visibility
+            const toggleBtns = document.querySelectorAll('.toggle-password');
+            toggleBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const input = this.closest('.input-group').querySelector('input');
+                    const icon = this.querySelector('i');
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                    } else {
+                        input.type = 'password';
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                    }
+                });
+            });
+
+            // Password Strength Indicator
+            const passwordInput = document.getElementById('admin-password');
+            const strengthText = document.querySelector('.strength-text');
+            const segments = document.querySelectorAll('.strength-segment');
+
+            if (passwordInput) {
+                passwordInput.addEventListener('input', function() {
+                    const password = this.value;
+                    const strength = checkPasswordStrength(password);
+                    updateStrengthIndicator(strength);
+                });
+            }
+
+            function checkPasswordStrength(password) {
+                let score = 0;
+                if (password.length >= 8) score++;
+                if (password.length >= 12) score++;
+                if (/[a-z]/.test(password)) score++;
+                if (/[A-Z]/.test(password)) score++;
+                if (/[0-9]/.test(password)) score++;
+                if (/[^a-zA-Z0-9]/.test(password)) score++;
+                return Math.min(score, 4);
+            }
+
+            function updateStrengthIndicator(strength) {
+                const strengthMap = {
+                    0: { text: 'Very Weak', color: '#D9363E', width: '25%' },
+                    1: { text: 'Weak', color: '#E67E22', width: '25%' },
+                    2: { text: 'Fair', color: '#F39C12', width: '50%' },
+                    3: { text: 'Good', color: '#2ECC71', width: '75%' },
+                    4: { text: 'Strong', color: '#20A464', width: '100%' }
+                };
+
+                const result = strengthMap[strength] || strengthMap[0];
+                
+                segments.forEach((segment, index) => {
+                    if (index < strength) {
+                        segment.style.background = result.color;
+                        segment.style.opacity = '1';
+                    } else {
+                        segment.style.background = '#e0e7ef';
+                        segment.style.opacity = '0.3';
+                    }
+                });
+
+                strengthText.textContent = result.text;
+                strengthText.style.color = result.color;
+            }
+
+            // Form Submit Loading State
+            const loginForm = document.querySelector('.admin-form');
+            const loginBtn = document.getElementById('login-btn');
+
+            if (loginForm) {
+                loginForm.addEventListener('submit', function(e) {
+                    const email = document.getElementById('admin-email').value.trim();
+                    const password = document.getElementById('admin-password').value.trim();
+
+                    if (!email || !password) {
+                        e.preventDefault();
+                        showFlashMessage('Please fill in all fields.', 'danger');
+                        return false;
+                    }
+
+                    loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+                    loginBtn.disabled = true;
+                });
+            }
+
+            // Flash Message Auto-dismiss
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach(msg => {
+                setTimeout(() => {
+                    msg.style.opacity = '0';
+                    msg.style.transform = 'translateY(-10px)';
+                    setTimeout(() => msg.remove(), 500);
+                }, 5000);
+            });
+
+            // Show Flash Message Function
+            function showFlashMessage(message, type = 'danger') {
+                const container = document.querySelector('.login-card');
+                const existing = container.querySelector('.flash-messages');
+                if (existing) existing.remove();
+
+                const flashDiv = document.createElement('div');
+                flashDiv.className = 'flash-messages';
+                flashDiv.innerHTML = `
+                    <div class="flash-message ${type}">
+                        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                        ${message}
+                    </div>
+                `;
+                container.insertBefore(flashDiv, container.querySelector('.admin-form'));
+            }
+        });
+    </script>
+</body>
+</html>

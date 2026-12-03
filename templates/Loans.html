@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank · Loans & Financing</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <style>
+        .calculator-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            padding: 28px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow-card);
+        }
+        .calc-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 28px;
+            align-items: center;
+        }
+        .emi-display {
+            background: var(--primary-green-subtle);
+            border: 2px dashed var(--primary-green-border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            text-align: center;
+        }
+        .emi-amount {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--primary-green);
+            margin: 8px 0;
+        }
+        .loan-products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+        .product-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            transition: var(--transition);
+        }
+        .product-card:hover {
+            border-color: var(--primary-green);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+        .product-rate {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-green);
+            margin: 6px 0;
+        }
+        @media (max-width: 868px) {
+            .calc-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body data-theme="{{ current_theme }}">
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" aria-label="Main navigation">
+        <div class="sidebar-brand">
+            <i class="fas fa-university"></i>
+            <div>
+                <span>SecureBank</span>
+                <small>Retail Banking</small>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('account') }}"><i class="fas fa-user-circle"></i> My Account</a></li>
+                <li><a href="{{ url_for('withdraw') }}"><i class="fas fa-arrow-up"></i> Withdraw</a></li>
+                <li><a href="{{ url_for('transfer') }}"><i class="fas fa-exchange-alt"></i> Transfer Money</a></li>
+                <li><a href="{{ url_for('transactions') }}"><i class="fas fa-receipt"></i> Transactions</a></li>
+                <li class="active"><a href="{{ url_for('loans') }}"><i class="fas fa-hand-holding-usd"></i> Loans</a></li>
+                <li><a href="{{ url_for('cards') }}"><i class="fas fa-credit-card"></i> Cards</a></li>
+                <li><a href="{{ url_for('statements') }}"><i class="fas fa-file-invoice"></i> Statements</a></li>
+                <li><a href="{{ url_for('profile') }}"><i class="fas fa-id-badge"></i> Profile</a></li>
+                <li><a href="{{ url_for('settings') }}"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="{{ url_for('support') }}"><i class="fas fa-life-ring"></i> Support</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <ul>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1>Loans &amp; Credit Facilities</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name={{ user.full_name|urlencode }}&background=D41514&color=fff&size=40" alt="{{ user.full_name }}">
+                    <span class="user-name">{{ user.full_name }}</span>
+                </div>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <i class="fas fa-info-circle"></i> {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- STATS -->
+        <section class="summary-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 24px;">
+            <div class="stat-card">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Active Loans</span>
+                <strong style="font-size: 1.8rem; color: var(--text-black);">{{ active_loans_count }}</strong>
+                <span style="font-size: 0.8rem; color: var(--primary-green);"><i class="fas fa-check-circle"></i> Verified Status</span>
+            </div>
+            <div class="stat-card">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Total Borrowed</span>
+                <strong style="font-size: 1.8rem; color: var(--text-black);">₹{{ '{:,.2f}'.format(total_borrowed) }}</strong>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">Approved Capital</span>
+            </div>
+            <div class="stat-card">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Monthly EMI Obligation</span>
+                <strong style="font-size: 1.8rem; color: var(--text-black);">₹{{ '{:,.2f}'.format(total_emi) }}</strong>
+                <span style="font-size: 0.8rem; color: var(--status-warning);"><i class="fas fa-calendar-alt"></i> Due every month</span>
+            </div>
+            <div class="stat-card">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Interest Rate Starting From</span>
+                <strong style="font-size: 1.8rem; color: var(--primary-green);">7.50% p.a.</strong>
+                <span style="font-size: 0.8rem; color: var(--primary-green);">Competitive terms</span>
+            </div>
+        </section>
+
+        <!-- LOAN PRODUCTS -->
+        <h3 style="margin-bottom: 14px;"><i class="fas fa-percentage"></i> Available Loan Products</h3>
+        <div class="loan-products">
+            {% for name, info in loan_types.items() %}
+            <div class="product-card">
+                <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-dark);">{{ name }}</span>
+                <div class="product-rate">{{ info.rate }}% <small style="font-size: 0.75rem; color: var(--text-muted);">p.a.</small></div>
+                <p style="font-size: 0.82rem; margin-bottom: 8px;">Up to ₹{{ '{:,.0f}'.format(info.max_amount) }}</p>
+                <span style="font-size: 0.75rem; color: var(--text-light);"><i class="fas fa-clock"></i> Max {{ info.max_tenure }} months</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- APPLICATION & CALCULATOR CARD -->
+        <section class="calculator-card">
+            <h3 style="margin-bottom: 20px;"><i class="fas fa-calculator"></i> Loan Application &amp; EMI Estimator</h3>
+            <div class="calc-grid">
+                <form method="POST" action="{{ url_for('loans') }}" id="loan-form">
+                    <div class="form-group">
+                        <label for="loan_type">Select Loan Product</label>
+                        <select id="loan_type" name="loan_type" required>
+                            {% for name, info in loan_types.items() %}
+                            <option value="{{ name }}" data-rate="{{ info.rate }}">{{ name }} ({{ info.rate }}% p.a.)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label for="loan-amount">Desired Amount (₹)</label>
+                            <input type="number" id="loan-amount" name="amount" min="10000" max="10000000" step="5000" value="200000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="loan-tenure">Tenure (Months)</label>
+                            <input type="number" id="loan-tenure" name="tenure_months" min="6" max="240" step="6" value="24" required>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label for="annual_income">Annual Income (₹)</label>
+                            <input type="number" id="annual_income" name="annual_income" placeholder="e.g. 600000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="purpose">Loan Purpose</label>
+                            <input type="text" id="purpose" name="purpose" placeholder="e.g. Home Renovation, Education" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fas fa-paper-plane"></i> Submit Loan Application</button>
+                </form>
+
+                <div class="emi-display">
+                    <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-dark);">Estimated Monthly Installment</span>
+                    <div class="emi-amount" id="calculated-emi">₹9,276</div>
+                    <p style="font-size: 0.82rem; margin-bottom: 12px;">Principal &amp; Interest breakdown calculated in real-time</p>
+                    <div style="font-size: 0.82rem; color: var(--text-muted); display: flex; justify-content: space-between; border-top: 1px solid var(--border-color); padding-top: 10px;">
+                        <span>Interest Rate: <strong id="rate-display">10.5%</strong></span>
+                        <span>Tenure: <strong id="tenure-display">24 Months</strong></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MY LOANS TABLE -->
+        <section class="card">
+            <h3 style="margin-bottom: 18px;"><i class="fas fa-list-alt"></i> My Loan Applications &amp; History</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Reference ID</th>
+                            <th>Loan Product</th>
+                            <th>Amount</th>
+                            <th>Tenure</th>
+                            <th>Monthly EMI</th>
+                            <th>Applied Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for loan in loans %}
+                        <tr>
+                            <td><strong style="color: var(--primary-green);">{{ loan.loan_reference }}</strong></td>
+                            <td>{{ loan.loan_type }}</td>
+                            <td><strong>₹{{ '{:,.2f}'.format(loan.amount) }}</strong></td>
+                            <td>{{ loan.tenure_months }} Months</td>
+                            <td>₹{{ '{:,.2f}'.format(loan.monthly_installment) }}</td>
+                            <td>{{ loan.created_at.strftime('%d %b %Y') }}</td>
+                            <td>
+                                <span class="badge {% if loan.status in ['Approved', 'Active'] %}badge-success{% elif loan.status == 'Pending' %}badge-warning{% else %}badge-danger{% endif %}">
+                                    {{ loan.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 32px; color: var(--text-muted);">
+                                <i class="fas fa-hand-holding-usd" style="font-size: 2rem; color: var(--border-dark); margin-bottom: 8px; display: block;"></i>
+                                You haven't submitted any loan applications yet. Use the form above to apply.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function updateEMI() {
+            const select = document.getElementById('loan_type');
+            const rate = parseFloat(select.options[select.selectedIndex].getAttribute('data-rate')) || 10.5;
+            const amount = parseFloat(document.getElementById('loan-amount').value) || 0;
+            const tenure = parseInt(document.getElementById('loan-tenure').value) || 1;
+
+            document.getElementById('rate-display').innerText = rate.toFixed(2) + '%';
+            document.getElementById('tenure-display').innerText = tenure + ' Months';
+
+            if (amount > 0 && tenure > 0) {
+                const monthlyRate = rate / (12 * 100);
+                const emi = (amount * monthlyRate * Math.pow(1 + monthlyRate, tenure)) / (Math.pow(1 + monthlyRate, tenure) - 1);
+                document.getElementById('calculated-emi').innerText = '₹' + Math.round(emi).toLocaleString('en-IN');
+            }
+        }
+        document.getElementById('loan_type').addEventListener('change', updateEMI);
+        document.getElementById('loan-amount').addEventListener('input', updateEMI);
+        document.getElementById('loan-tenure').addEventListener('input', updateEMI);
+        updateEMI();
+    </script>
+    <script defer src="{{ url_for('static', filename='js/global-loader.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureBank · Transaction Management</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Separate CSS: admin-transactions.css -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/Transaction Management.css') }}">
+</head>
+<body>
+
+  <!-- ========== ADMIN SIDEBAR ========== -->
+  <aside class="sidebar" aria-label="Admin Navigation">
+    <div class="sidebar-brand">
+      <i class="fas fa-university"></i>
+      <span>SecureBank</span>
+      <small>Admin Panel</small>
+    </div>
+    <nav class="sidebar-nav">
+      <ul>
+        <li><a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+        <li><a href="admin-customers.html"><i class="fas fa-users"></i> Customers</a></li>
+        <li><a href="admin-accounts.html"><i class="fas fa-wallet"></i> Accounts</a></li>
+        <li class="active"><a href="{{ url_for('transaction_management') }}"><i class="fas fa-exchange-alt"></i> Transactions</a></li>
+        <li><a href="{{ url_for('deposit') }}"><i class="fas fa-arrow-down"></i> Deposits</a></li>
+        <li><a href="admin-withdrawals.html"><i class="fas fa-arrow-up"></i> Withdrawals</a></li>
+        <li><a href="admin-transfers.html"><i class="fas fa-random"></i> Transfers</a></li>
+        <li><a href="admin-reports.html"><i class="fas fa-chart-bar"></i> Reports</a></li>
+        <li><a href="admin-notifications.html"><i class="fas fa-bell"></i> Notifications</a></li>
+        <li><a href="admin-settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+      </ul>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="#"><i class="fas fa-question-circle"></i> Help & Support</a>
+      <a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+  </aside>
+
+  <!-- ========== MAIN WRAPPER ========== -->
+  <div class="main-wrapper">
+
+    <!-- ===== TOP NAVBAR ===== -->
+    <header class="top-nav">
+      <div class="nav-left">
+        <h1>Transaction Management</h1>
+      </div>
+      <div class="nav-right">
+        <a href="#" class="icon-btn"><i class="fas fa-search"></i></a>
+        <a href="#" class="icon-btn"><i class="fas fa-bell"></i><span class="notif-badge">3</span></a>
+        <div class="admin-profile">
+          <div class="avatar-circle" style="background:#0F5BFF; color:#fff;">A</div>
+          <span>Administrator</span>
+          <i class="fas fa-chevron-down"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== PAGE HEADER ===== -->
+    <div class="page-header">
+      <div>
+        <h2>Transaction Management</h2>
+        <p>Monitor, search, and manage all banking transactions.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-primary"><i class="fas fa-file-export"></i> Export Transactions</button>
+        <button class="btn-outline"><i class="fas fa-chart-line"></i> Generate Report</button>
+      </div>
+    </div>
+
+    <!-- ===== TRANSACTION STATISTICS ===== -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-list"></i></div>
+        <div class="stat-number">{{ total_transactions }}</div>
+        <div class="stat-label">Total Transactions</div>
+        <div class="stat-sub">All transactions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+        <div class="stat-number">{{ successful_transactions }}</div>
+        <div class="stat-label">Successful Transactions</div>
+        <div class="stat-sub">Completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+        <div class="stat-number">{{ pending_transactions }}</div>
+        <div class="stat-label">Pending Transactions</div>
+        <div class="stat-sub">Awaiting processing</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-times-circle"></i></div>
+        <div class="stat-number">{{ failed_transactions }}</div>
+        <div class="stat-label">Failed Transactions</div>
+        <div class="stat-sub">Declined / Failed</div>
+      </div>
+    </section>
+
+    <!-- ===== FINANCIAL SUMMARY CARDS ===== -->
+    <section class="financial-grid">
+      <div class="financial-card">
+        <i class="fas fa-arrow-down"></i>
+        <span class="fin-label">Total Deposits</span>
+        <span class="fin-number">${{ total_deposits }}</span>
+      </div>
+      <div class="financial-card">
+        <i class="fas fa-arrow-up"></i>
+        <span class="fin-label">Total Withdrawals</span>
+        <span class="fin-number">${{ total_withdrawals }}</span>
+      </div>
+      <div class="financial-card">
+        <i class="fas fa-exchange-alt"></i>
+        <span class="fin-label">Total Transfers</span>
+        <span class="fin-number">${{ total_transfers }}</span>
+      </div>
+      <div class="financial-card">
+        <i class="fas fa-calendar-day"></i>
+        <span class="fin-label">Today's Transaction Value</span>
+        <span class="fin-number">${{ today_transaction_value }}</span>
+      </div>
+    </section>
+
+    <!-- ===== SEARCH & FILTER PANEL ===== -->
+    <section class="filter-card">
+      <h3><i class="fas fa-sliders-h"></i> Search & Filter Transactions</h3>
+      <form class="filter-form">
+        <div class="filter-row">
+          <div class="filter-group full-width">
+            <label><i class="fas fa-search"></i> Search</label>
+            <input type="text" placeholder="Search by transaction ID, customer, account number, or description">
+          </div>
+        </div>
+        <div class="filter-row">
+          <div class="filter-group">
+            <label><i class="fas fa-tag"></i> Transaction Type</label>
+            <select>
+              <option>All</option>
+              <option>Deposit</option>
+              <option>Withdrawal</option>
+              <option>Transfer</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label><i class="fas fa-circle"></i> Status</label>
+            <select>
+              <option>All</option>
+              <option>Success</option>
+              <option>Pending</option>
+              <option>Failed</option>
+              <option>Cancelled</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label><i class="fas fa-dollar-sign"></i> Min Amount</label>
+            <input type="number" placeholder="0.00">
+          </div>
+          <div class="filter-group">
+            <label><i class="fas fa-dollar-sign"></i> Max Amount</label>
+            <input type="number" placeholder="999999.00">
+          </div>
+        </div>
+        <div class="filter-row">
+          <div class="filter-group">
+            <label><i class="fas fa-calendar-alt"></i> From Date</label>
+            <input type="date">
+          </div>
+          <div class="filter-group">
+            <label><i class="fas fa-calendar-alt"></i> To Date</label>
+            <input type="date">
+          </div>
+          <div class="filter-group">
+            <label><i class="fas fa-credit-card"></i> Account Number</label>
+            <input type="text" placeholder="Enter account number">
+          </div>
+        </div>
+        <div class="filter-actions">
+          <button class="btn-primary"><i class="fas fa-search"></i> Search</button>
+          <button class="btn-outline"><i class="fas fa-filter"></i> Apply Filters</button>
+          <button class="btn-outline" type="reset"><i class="fas fa-undo-alt"></i> Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== TRANSACTION TABLE ===== -->
+    <div class="table-card">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Transaction ID</th>
+              <th>Customer</th>
+              <th>Account Number</th>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Balance After</th>
+              <th>Date & Time</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for transaction in transactions %}
+            <tr>
+              <td><span class="txn-id">{{ transaction.transaction_reference }}</span></td>
+              <td>{{ transaction.customer_name }}</td>
+              <td>{{ transaction.account_number }}</td>
+              <td>
+                <span class="txn-type">
+                  {% if transaction.transaction_type == 'Deposit' %}
+                    <i class="fas fa-arrow-down" style="color:#0F5BFF;"></i>
+                  {% elif transaction.transaction_type == 'Withdrawal' %}
+                    <i class="fas fa-arrow-up" style="color:#0F5BFF;"></i>
+                  {% else %}
+                    <i class="fas fa-exchange-alt" style="color:#0F5BFF;"></i>
+                  {% endif %}
+                  {{ transaction.transaction_type }}
+                </span>
+              </td>
+              <td><strong>${{ transaction.amount }}</strong></td>
+              <td>${{ transaction.balance_after }}</td>
+              <td>{{ transaction.transaction_date }}</td>
+              <td>
+                <span class="badge {% if transaction.status in ['Success', 'Completed'] %}badge-success{% elif transaction.status == 'Pending' %}badge-blue{% elif transaction.status in ['Failed', 'Cancelled'] %}badge-danger{% else %}badge-neutral{% endif %}">
+                  {{ transaction.status }}
+                </span>
+              </td>
+              <td>
+                <div class="action-icons">
+                  <a href="#" title="View"><i class="fas fa-eye"></i></a>
+                  <a href="#" title="View Customer"><i class="fas fa-user"></i></a>
+                  <a href="#" title="View Account"><i class="fas fa-credit-card"></i></a>
+                  <a href="#" title="Download Receipt"><i class="fas fa-download"></i></a>
+                  <a href="#" title="Mark as Reviewed"><i class="fas fa-check-double"></i></a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- empty state -->
+      {% if not transactions %}
+      <div class="empty-state">
+        <i class="fas fa-exchange-alt"></i>
+        <h4>No Transactions Found</h4>
+        <p>Try changing your search or filter settings.</p>
+        <button class="btn-outline"><i class="fas fa-undo-alt"></i> Reset Filters</button>
+      </div>
+      {% endif %}
+
+      <!-- pagination -->
+      <div class="pagination-wrap">
+        <ul class="pagination">
+          <li><a href="#"><i class="fas fa-chevron-left"></i> Previous</a></li>
+          <li class="active"><a href="#">1</a></li>
+          <li><a href="#">2</a></li>
+          <li><a href="#">3</a></li>
+          <li><a href="#">4</a></li>
+          <li><a href="#">5</a></li>
+          <li><a href="#">Next <i class="fas fa-chevron-right"></i></a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===== TRANSACTION DETAILS + CUSTOMER + ACCOUNT ===== -->
+    <div class="details-grid">
+      <!-- Transaction Details -->
+      <section class="details-card">
+        <h3><i class="fas fa-receipt"></i> Transaction Details</h3>
+        <div class="details-grid-inner">
+          <div><span>Transaction ID</span> <strong>{{ selected_transaction.transaction_reference }}</strong></div>
+          <div><span>Customer</span> <strong>{{ selected_transaction.customer_name }}</strong></div>
+          <div><span>Customer ID</span> <strong>{{ selected_transaction.customer_id }}</strong></div>
+          <div><span>Account Number</span> <strong>{{ selected_transaction.account_number }}</strong></div>
+          <div><span>Transaction Type</span> <strong>{{ selected_transaction.transaction_type }}</strong></div>
+          <div><span>Amount</span> <strong>${{ selected_transaction.amount }}</strong></div>
+          <div><span>Balance After</span> <strong>${{ selected_transaction.balance_after }}</strong></div>
+          <div><span>Date</span> <strong>{{ selected_transaction.transaction_date }}</strong></div>
+          <div><span>Status</span> <strong>{{ selected_transaction.status }}</strong></div>
+          <div><span>Description</span> <strong>{{ selected_transaction.description }}</strong></div>
+          <div><span>Reference Number</span> <strong>{{ selected_transaction.transaction_reference }}</strong></div>
+        </div>
+      </section>
+
+      <!-- Customer Information -->
+      <section class="details-card">
+        <h3><i class="fas fa-user"></i> Customer Information</h3>
+        <div class="details-grid-inner">
+          <div><span>Customer Name</span> <strong>{{ selected_transaction.customer_name }}</strong></div>
+          <div><span>Customer Email</span> <strong>{{ selected_transaction.email }}</strong></div>
+          <div><span>Customer Phone</span> <strong>{{ selected_transaction.phone }}</strong></div>
+        </div>
+        <a href="admin-customers.html" class="btn-outline" style="margin-top: 16px; display: inline-flex;">
+          <i class="fas fa-user"></i> View Customer
+        </a>
+      </section>
+
+      <!-- Account Information -->
+      <section class="details-card">
+        <h3><i class="fas fa-credit-card"></i> Account Information</h3>
+        <div class="details-grid-inner">
+          <div><span>Account Number</span> <strong>{{ selected_transaction.account_number }}</strong></div>
+          <div><span>Account Type</span> <strong>{{ selected_transaction.account_type }}</strong></div>
+          <div><span>Account Status</span> <strong>{{ selected_transaction.account_status }}</strong></div>
+          <div><span>IFSC Code</span> <strong>{{ selected_transaction.ifsc_code }}</strong></div>
+          <div><span>Branch</span> <strong>{{ selected_transaction.branch_name }}</strong></div>
+        </div>
+        <a href="admin-accounts.html" class="btn-outline" style="margin-top: 16px; display: inline-flex;">
+          <i class="fas fa-credit-card"></i> View Account
+        </a>
+      </section>
+    </div>
+
+    <!-- ===== TRANSACTION REVIEW SECTION ===== -->
+    <section class="review-card">
+      <h3><i class="fas fa-clipboard-check"></i> Transaction Review</h3>
+      <div class="review-grid">
+        <div><span>Review Status</span> <strong>{{ selected_transaction.review_status }}</strong></div>
+        <div><span>Reviewed By</span> <strong>{{ selected_transaction.reviewed_by }}</strong></div>
+        <div><span>Reviewed Date</span> <strong>{{ selected_transaction.reviewed_at }}</strong></div>
+      </div>
+      <div class="review-actions">
+        <button class="btn-primary"><i class="fas fa-check-double"></i> Mark as Reviewed</button>
+        <button class="btn-danger" style="background:#e67e22;"><i class="fas fa-flag"></i> Flag Transaction</button>
+      </div>
+    </section>
+
+    <!-- ===== TRANSACTION FLOW ===== -->
+    <section class="flow-card">
+      <h3><i class="fas fa-sitemap"></i> Transaction Flow</h3>
+      <div class="flow-steps">
+        <div class="flow-step">
+          <i class="fas fa-user"></i>
+          <span>Customer</span>
+        </div>
+        <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
+        <div class="flow-step">
+          <i class="fas fa-credit-card"></i>
+          <span>Bank Account</span>
+        </div>
+        <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
+        <div class="flow-step active">
+          <i class="fas fa-exchange-alt"></i>
+          <span>Transaction</span>
+        </div>
+        <div class="flow-arrow"><i class="fas fa-arrow-down"></i></div>
+        <div class="flow-step">
+          <i class="fas fa-chart-line"></i>
+          <span>Balance Update</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DEPOSIT / WITHDRAW / TRANSFER SUMMARY ===== -->
+    <section class="summary-cards">
+      <div class="summary-card deposit">
+        <i class="fas fa-arrow-down"></i>
+        <span class="sum-label">Deposits</span>
+        <span class="sum-number">${{ total_deposits }}</span>
+      </div>
+      <div class="summary-card withdrawal">
+        <i class="fas fa-arrow-up"></i>
+        <span class="sum-label">Withdrawals</span>
+        <span class="sum-number">${{ total_withdrawals }}</span>
+      </div>
+      <div class="summary-card transfer">
+        <i class="fas fa-exchange-alt"></i>
+        <span class="sum-label">Transfers</span>
+        <span class="sum-number">${{ total_transfers }}</span>
+      </div>
+    </section>
+
+    <!-- ===== TRANSACTION CHART (CSS) ===== -->
+    <section class="chart-card">
+      <h3><i class="fas fa-chart-bar"></i> Transaction Activity</h3>
+      <div class="chart-bars">
+        <div class="chart-item">
+          <span class="chart-label">Deposits</span>
+          <div class="chart-bar-wrap">
+            <div class="chart-bar" data-height="{{ transaction_chart.deposits }}"></div>
+          </div>
+          <span class="chart-value">{{ transaction_chart.deposits }}</span>
+        </div>
+        <div class="chart-item">
+          <span class="chart-label">Withdrawals</span>
+          <div class="chart-bar-wrap">
+            <div class="chart-bar" data-height="{{ transaction_chart.withdrawals }}"></div>
+          </div>
+          <span class="chart-value">{{ transaction_chart.withdrawals }}</span>
+        </div>
+        <div class="chart-item">
+          <span class="chart-label">Transfers</span>
+          <div class="chart-bar-wrap">
+            <div class="chart-bar" data-height="{{ transaction_chart.transfers }}"></div>
+          </div>
+          <span class="chart-value">{{ transaction_chart.transfers }}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECURITY NOTICE + SUPPORT ===== -->
+    <div class="info-grid">
+      <div class="info-card">
+        <i class="fas fa-shield-alt"></i>
+        <h4>Transaction Security</h4>
+        <p>Transaction records are sensitive financial information and should only be accessed by authorized administrators.</p>
+        <div class="info-icons">
+          <i class="fas fa-lock"></i>
+          <i class="fas fa-shield-virus"></i>
+          <i class="fas fa-clipboard-list"></i>
+        </div>
+      </div>
+      <div class="info-card support">
+        <i class="fas fa-life-ring"></i>
+        <h4>Need Help?</h4>
+        <p>Contact the SecureBank support team if you need assistance reviewing transactions.</p>
+        <div class="support-actions">
+          <button class="btn-primary">Contact Support</button>
+          <button class="btn-outline">Help Center</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+      <p>© 2026 SecureBank Admin Portal. All Rights Reserved.</p>
+      <div>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Security Policy</a>
+        <a href="#">Help Center</a>
+      </div>
+    </footer>
+
+  </div> <!-- /main-wrapper -->
+</body>
+<script>
+  document.querySelectorAll('.chart-bar[data-height]').forEach(function (bar) {
+    bar.style.height = bar.dataset.height + '%';
+  });
+</script>
+</html>
